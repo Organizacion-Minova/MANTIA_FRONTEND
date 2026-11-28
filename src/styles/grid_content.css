@@ -482,7 +482,11 @@
   grid-template-areas:
     "bienvenida"
     "busqueda"
+    "sugerencias"
+    "categorias"
+    "resultados"
     "preguntas"
+    "manual"
     "contacto"
     "botones";
   align-content: start;
@@ -511,13 +515,48 @@
     "sugerencias sugerencias"
     "categorias resultados"
     "categorias preguntas"
+    "manual manual"
     "contacto contacto"
     "botones botones";
 }
 
+.help-grid:not(.help-grid-authenticated) {
+  grid-template-areas:
+    "bienvenida"
+    "busqueda"
+    "sugerencias"
+    "categorias"
+    "preguntas"
+    "contacto"
+    "botones";
+}
+
 .help-intro { grid-area: bienvenida; min-width: 0; }
 .help-search { grid-area: busqueda; min-width: 0; }
-.help-suggestions { grid-area: sugerencias; min-width: 0; }
+.help-suggestions {
+  grid-area: sugerencias;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  color: var(--texto2);
+  font-size: 0.85rem;
+}
+.help-suggestion {
+  border: 0.0625rem solid var(--secundario);
+  background: transparent;
+  color: var(--secundario);
+  border-radius: 3.125rem;
+  padding: 0.25rem 0.8rem;
+  cursor: pointer;
+  font: inherit;
+}
+.help-suggestion:hover,
+.help-suggestion:focus-visible {
+  background: var(--hover-principal);
+}
 .help-categories { grid-area: categorias; min-width: 0; }
 .help-category-list {
   display: grid;
@@ -528,12 +567,131 @@
   grid-area: resultados;
   min-width: 0;
 }
+.help-category-active {
+  color: var(--texto2);
+  font-weight: 400;
+}
+.help-results-count {
+  color: var(--texto2);
+  font-size: 0.9rem;
+}
+.help-reset-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--secundario);
+  cursor: pointer;
+  font: inherit;
+}
 .help-results-heading h2,
 .help-contact h2 {
   margin-top: 0;
 }
 .help-faq { grid-area: preguntas; min-width: 0; }
+.help-faq-card {
+  box-shadow: var(--sombra-contenedor);
+}
+.help-empty {
+  color: var(--texto2);
+}
+.help-empty a {
+  color: var(--secundario);
+}
+.help-question-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.help-question-item {
+  border-bottom: 0.0625rem solid var(--borde-contenedor);
+}
+.help-question-item:last-child {
+  border-bottom: 0;
+}
+.help-question {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  width: 100%;
+  padding: 0.8rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--texto);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.help-question span {
+  flex: 1;
+  font-weight: 700;
+}
+.help-question:focus-visible,
+.help-reset-link:focus-visible,
+.help-suggestion:focus-visible {
+  outline: 0.15rem solid var(--secundario);
+  outline-offset: 0.15rem;
+}
+.help-manual {
+  grid-area: manual;
+  min-width: 0;
+}
+.help-manual-intro {
+  margin: 0.5rem 0 1rem;
+  color: var(--texto2);
+  line-height: 1.6;
+}
+.help-manual-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+}
+.help-manual-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1rem;
+  border: 0.0625rem solid var(--borde-contenedor);
+  border-radius: 0.75rem;
+  background: var(--contenedor);
+}
+.help-manual-card > i {
+  color: var(--secundario);
+  font-size: 1.25rem;
+}
+.help-manual-card h3 {
+  margin: 0;
+  color: var(--texto);
+  font-size: 1.05rem;
+}
+.help-manual-card p {
+  margin: 0;
+  color: var(--texto2);
+  line-height: 1.6;
+}
+.help-manual-placeholder {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: auto;
+  padding: 0.8rem;
+  border: 0.0625rem dashed var(--secundario);
+  border-radius: 0.6rem;
+  background: var(--hover-principal);
+  color: var(--texto2);
+  font-size: 0.9rem;
+}
+.help-manual-placeholder i {
+  color: var(--secundario);
+}
 .help-contact { grid-area: contacto; min-width: 0; }
+.help-contact-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
 .help-actions { grid-area: botones; min-width: 0; }
 
 @media (max-width: 991px) {
@@ -547,6 +705,7 @@
       "categorias"
       "resultados"
       "preguntas"
+      "manual"
       "contacto"
       "botones";
     gap: 1rem;
@@ -556,6 +715,8 @@
     grid-template-areas:
       "bienvenida"
       "busqueda"
+      "sugerencias"
+      "categorias"
       "preguntas"
       "contacto"
       "botones";

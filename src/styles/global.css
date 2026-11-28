@@ -390,7 +390,8 @@
 .sidebar .menu-desplegable:hover > .submenu{ display: block; }
 
 .flecha { transition: 0.3s; }
-.menu-desplegable.activo .flecha { transform: rotate(180deg); }
+.menu-desplegable.activo .flecha,
+.help-question-item.activo .flecha { transform: rotate(180deg); }
 
 /* Sidebar cerrado estilos */
 .sidebar.cerrado li{list-style:none; }

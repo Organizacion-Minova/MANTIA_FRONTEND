@@ -40,14 +40,17 @@ Los tests pegan contra tu backend real, así que necesitas:
 
 1. **Backend corriendo en local** (`php artisan serve`), con `APP_ENV=local`
    en el `.env` (esto habilita `/dev-login/{letra}`, que usan los tests
-   de navegación para loguearse sin escribir contraseña cada vez).
+   de navegación).
 2. **Migraciones y semilla corridas**, para que exista el admin con
-   `dev_letter = 'A'`:
+   un acceso de desarrollo configurado:
    ```bash
    php artisan migrate
    php artisan db:seed --class=RoleAndAdminSeeder
    ```
-3. El frontend **no hace falta que lo levantes tú**: `playwright.config.js`
+3. Define `MANTIA_E2E_DEV_LOGIN_LETTER` en tu entorno local con la letra de acceso
+   configurada para tus pruebas. No guardes usuarios ni contraseñas de prueba
+   en archivos versionados. Sin esta variable, las pruebas de navegación se omiten.
+4. El frontend **no hace falta que lo levantes tú**: `playwright.config.js`
    ya lo levanta solo con `npm run dev` antes de correr los tests.
 
 ## 3. Correr los tests
