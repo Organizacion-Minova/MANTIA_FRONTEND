@@ -13,7 +13,7 @@ const CARPETA = "Mina";
 
 
 const modulos = import.meta.glob(
-  "../../assets/img/**/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}",
+  "../../assets/img/**/*.webp",
   {
     eager: true,
     import: "default",
@@ -185,19 +185,19 @@ export default function MantiaInicio() {
               return (
                 <div className="mt-slide" key={s.heading}>
 
-                  <div
-                    className={`mt-slide-bg${foto ? " con-foto" : ""}`}
-                    style={
-                      foto
-                        ? {
-                            backgroundImage: `url("${foto}")`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
-                            backgroundRepeat: "no-repeat",
-                          }
-                        : undefined
-                    }
-                  />
+                  {foto ? (
+                    <img
+                      className="mt-slide-bg con-foto"
+                      src={foto}
+                      alt=""
+                      aria-hidden="true"
+                      decoding="async"
+                      loading={i === 0 ? "eager" : "lazy"}
+                      fetchPriority={i === 0 ? "high" : "low"}
+                    />
+                  ) : (
+                    <div className="mt-slide-bg" />
+                  )}
 
                   <div className="mt-slide-overlay">
                     {i === current && (
@@ -211,6 +211,7 @@ export default function MantiaInicio() {
                         <h2>{s.heading}</h2>
 
                         <p>{s.text}</p>
+                        <p className="mt-photo-credit">Fotografía tomada por el equipo de MANTIA</p>
 
                       </div>
                     )}

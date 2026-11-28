@@ -1,12 +1,14 @@
 // tests/e2e/navigation.spec.js
 // Recorre el panel completo ya autenticado, módulo por módulo.
-// Requiere backend en APP_ENV=local, con el admin sembrado (dev_letter 'A').
+// Requiere backend local y MANTIA_E2E_DEV_LOGIN_LETTER definida en el entorno.
 import { test, expect } from '@playwright/test';
 
-// Inicia sesión como admin antes de cada test de este archivo.
+const devLoginLetter = process.env.MANTIA_E2E_DEV_LOGIN_LETTER;
+
 test.beforeEach(async ({ page }) => {
+  test.skip(!devLoginLetter, 'Configura MANTIA_E2E_DEV_LOGIN_LETTER para ejecutar las pruebas autenticadas.');
   await page.goto('/login');
-  await page.locator('#email').fill('A');
+  await page.locator('#email').fill(devLoginLetter);
   await page.getByRole('button', { name: /iniciar sesión/i }).click();
   await expect(page).toHaveURL(/\/machines/);
 });
@@ -43,6 +45,18 @@ test('el menú lateral navega a cada módulo (clic real, no goto)', async ({ pag
 
   await page.getByRole('link', { name: 'Ubicaciones' }).click();
   await expect(page).toHaveURL(/\/ubications/);
+});
+
+test('la ayuda autenticada muestra el manual de usuario', async ({ page }) => {
+  await page.goto('/help');
+
+  await expect(page.getByRole('heading', { name: 'Centro de ayuda' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Manual de usuario' })).toBeVisible();
+  await page.getByRole('link', { name: 'Ver manuales PDF' }).click();
+  await expect(page.getByRole('heading', { name: 'Guía rápida de inicio' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Manual general de usuario' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Manual de Superadministrador' })).toBeVisible();
+  await expect(page.getByText('Espacio reservado para el PDF')).toHaveCount(3);
 });
 
 test('cerrar sesión devuelve a /login y bloquea de nuevo las rutas privadas', async ({ page }) => {

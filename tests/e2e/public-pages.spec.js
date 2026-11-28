@@ -17,6 +17,9 @@ test.describe('Páginas públicas', () => {
   test('la página de ayuda carga', async ({ page }) => {
     await page.goto('/help');
     await expect(page.getByRole('heading', { name: '¿En qué podemos ayudarte?' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Explora por tema' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Solicitar cuenta' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Manual de usuario' })).toHaveCount(0);
   });
 
   test('una ruta inexistente muestra la página 404', async ({ page }) => {

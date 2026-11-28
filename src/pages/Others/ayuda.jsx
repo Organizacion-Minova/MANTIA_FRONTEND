@@ -256,7 +256,7 @@ const preguntas = [
     {
         id: "c3", categoria: "cuentas", visible: "todos",
         pregunta: "Ya me registré, ¿por qué no puedo entrar?",
-        respuesta: "Toda solicitud de cuenta debe ser aprobada por un administrador antes de poder iniciar sesión. Si ya pasó un tiempo prudente, comunícate con el administrador o escribe a mantiadso@gmail.com.",
+        respuesta: "Toda solicitud de cuenta debe ser aprobada por un administrador antes de poder iniciar sesión. Si ya pasó un tiempo prudente, comunícate con el administrador o escribe a mantiaCM@gmail.com.",
         claves: ["no puedo entrar", "pendiente", "aprobacion", "aprobada", "no me deja", "acceso denegado"],
     },
     {
@@ -458,13 +458,13 @@ const preguntas = [
     {
         id: "s2", categoria: "soporte", visible: "todos",
         pregunta: "¿A quién reporto una falla del sistema?",
-        respuesta: "Escríbenos a mantiadso@gmail.com o llama a la mesa de ayuda al 320 5783729 (SENA). Si puedes, incluye qué estabas haciendo, en qué pantalla y una captura del error.",
+        respuesta: "Escríbenos a mantiaCM@gmail.com o llama a la mesa de ayuda al 320 5783729 (SENA). Si puedes, incluye qué estabas haciendo, en qué pantalla y una captura del error.",
         claves: ["falla", "error", "bug", "problema", "reportar", "no funciona", "pantalla en blanco"],
     },
     {
         id: "s3", categoria: "soporte", visible: "todos",
         pregunta: "¿Cómo me comunico con soporte?",
-        respuesta: "Correo: mantiadso@gmail.com. Mesa de ayuda: 320 5783729 (SENA). Ubicación: Centro Nacional Minero, Sogamoso, Boyacá. También puedes usar el botón 'Contactar soporte' al final de esta página.",
+        respuesta: "Correo: mantiaCM@gmail.com. Mesa de ayuda: 320 5783729 (SENA). Ubicación: Centro Nacional Minero, Sogamoso, Boyacá. También puedes escribirnos desde la sección de contacto al final de esta página.",
         claves: ["contacto", "telefono", "correo", "soporte", "ayuda", "whatsapp", "llamar"],
     },
     {
@@ -486,7 +486,7 @@ const sugerenciasPrivadas = ["Agregar herramienta", "Uso diario", "Medición de 
 
 function Ayuda() {
 
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, tieneRol } = useAuth();
     const Layout = isAuthenticated ? AppLayout : PublicLayout;
     const [busqueda, setBusqueda] = useState("");
     const [categoriaActiva, setCategoriaActiva] = useState(null);
@@ -535,15 +535,6 @@ function Ayuda() {
         setAbierta(null);
     };
 
-    // Al presionar "Buscar" o Enter: baja a los resultados y abre la mejor coincidencia
-    const ejecutarBusqueda = (e) => {
-        e?.preventDefault();
-        if (preguntasFiltradas.length > 0 && hayBusqueda) {
-            setAbierta(preguntasFiltradas[0].id);
-        }
-        resultadosRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    };
-
     const limpiar = () => {
         setBusqueda("");
         setCategoriaActiva(null);
@@ -551,6 +542,7 @@ function Ayuda() {
     };
 
     const nombreCategoriaActiva = categorias.find((c) => c.id === categoriaActiva)?.nombre;
+    const esSuperadministrador = isAuthenticated && tieneRol("Superadministrador");
 
     /* ================= SIN SESIÓN: misma página pública de siempre ================= */
     if (!isAuthenticated) {
@@ -565,12 +557,13 @@ function Ayuda() {
                     <span>Ayuda</span>
                 </div>
                 <PageWelcome
-                    titulo="Centro de ayuda"
+                    titulo="¿En qué podemos ayudarte?"
                     descripcion="Resuelve tus dudas sobre MANTIA, tu cuenta y el acceso, o escríbenos directamente."
                 />
                 </section>
 
-                <Searcher
+                <section className="help-search" aria-label="Buscar en la ayuda">
+                    <Searcher
                     value={busqueda}
                     onChange={(e) => cambiarBusqueda(e.target.value)}
                     placeholder="Buscar en preguntas frecuentes"
@@ -585,38 +578,73 @@ function Ayuda() {
                             />
                         )
                     }
-                />
+                    />
+                </section>
+
+                <div className="help-suggestions">
+                    <span>Búsquedas frecuentes:</span>
+                    {sugerencias.map((s) => (
+                        <button
+                            key={s}
+                            type="button"
+                            onClick={() => cambiarBusqueda(s)}
+                            className="help-suggestion"
+                        >
+                            {s}
+                        </button>
+                    ))}
+                </div>
+
+                <section className="help-categories">
+                    <h2>Explora por tema</h2>
+                    <div className="help-category-list">
+                        {categorias.map((c) => (
+                            <TarjetaCategoria
+                                key={c.id}
+                                icono={c.icono}
+                                nombre={c.nombre}
+                                cantidad={contarPorCategoria(c.id)}
+                                activa={categoriaActiva === c.id}
+                                onClick={() => alternarCategoria(c.id)}
+                            />
+                        ))}
+                    </div>
+                </section>
 
                 <section className="help-faq">
-                    <h2 ref={resultadosRef} style={{ scrollMarginTop: "6rem" }}>Preguntas frecuentes</h2>
+                    <h2 ref={resultadosRef} style={{ scrollMarginTop: "6rem" }}>
+                        {hayBusqueda ? "Resultados de la búsqueda" : "Preguntas frecuentes"}
+                        {nombreCategoriaActiva && <span className="help-category-active"> · {nombreCategoriaActiva}</span>}
+                    </h2>
                     <div className="date" style={{ boxShadow: "var(--sombra-contenedor)" }}>
                     {preguntasFiltradas.length === 0 && (
-                        <p style={{ color: "var(--texto2)" }}>No encontramos resultados para tu búsqueda.</p>
+                        <p className="help-empty">
+                            No encontramos resultados para tu búsqueda. Prueba con otras palabras o escríbenos a{" "}
+                            <a href="mailto:mantiaCM@gmail.com">mantiaCM@gmail.com</a>.
+                        </p>
                     )}
 
-                    <ul style={{ listStyle: "none" }}>
+                    <ul className="help-question-list">
                         {preguntasFiltradas.map((p) => (
                             <li
                                 key={p.id}
-                                className={`menu-desplegable ${abierta === p.id ? "activo" : ""}`}
+                                className={`help-question-item${abierta === p.id ? " activo" : ""}`}
                             >
-                                <a
+                                <button
+                                    type="button"
+                                    className="help-question"
                                     onClick={() => alternar(p.id)}
-                                    style={{
-                                        cursor: "pointer",
-                                        color: "var(--texto)",
-                                        display: "flex",
-                                        gap: "0.8rem",
-                                        alignItems: "center",
-                                        padding: "0.7rem 0",
-                                    }}
+                                    aria-expanded={abierta === p.id}
+                                    aria-controls={`respuesta-${p.id}`}
                                 >
-                                    <i className="fa-solid fa-chevron-down flecha"></i>
-                                    <span style={{ flex: 1 }}><strong>{p.pregunta}</strong></span>
-                                </a>
-                                <div className="submenu faq-answer">
-                                    <p>{p.respuesta}</p>
-                                </div>
+                                    <i className="fa-solid fa-chevron-down flecha" aria-hidden="true"></i>
+                                    <span>{p.pregunta}</span>
+                                </button>
+                                {abierta === p.id && (
+                                    <div id={`respuesta-${p.id}`} className="faq-answer">
+                                        <p>{p.respuesta}</p>
+                                    </div>
+                                )}
                             </li>
                         ))}
                     </ul>
@@ -626,7 +654,7 @@ function Ayuda() {
                 <section className="help-contact">
                     <h2>¿Necesitas más ayuda?</h2>
                     <div className="date" style={{ boxShadow: "var(--sombra-contenedor)" }}>
-                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(15rem, 1fr))" }}>
+                        <div className="help-contact-list">
                             <FilaContacto icono="fa-solid fa-envelope" titulo="Correo" texto="mantiaCM@gmail.com" />
                             <FilaContacto icono="fa-solid fa-location-dot" titulo="Ubicación" texto="Centro Nacional Minero, Sogamoso, Boyacá" />
                         </div>
@@ -634,11 +662,17 @@ function Ayuda() {
                 </section>
 
                 <div className="btn-container help-actions">
-                    <Link to="/about">
-                        <button className="btn-2" title="ir a acerca de">
-                            <i className="fa-solid fa-info-circle"></i>
-                            Acerca de MANTIA
-                        </button>
+                    <Link className="btn-2" to="/login">
+                        <i className="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
+                        Iniciar sesión
+                    </Link>
+                    <Link className="btn-2" to="/register">
+                        <i className="fa-solid fa-user-plus" aria-hidden="true"></i>
+                        Solicitar cuenta
+                    </Link>
+                    <Link className="btn-2" to="/about" title="Ir a acerca de">
+                        <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
+                        Acerca de MANTIA
                     </Link>
                 </div>
             </div>
@@ -653,9 +687,11 @@ function Ayuda() {
             <section className="help-intro">
                 <PageWelcome
                     titulo="Centro de ayuda"
-                    descripcion="Busca cómo usar cada módulo de MANTIA o escríbenos directamente."
+                    descripcion="Busca cómo usar MANTIA, explora las preguntas frecuentes o consulta el manual de usuario."
                     mostrarHistorial={true}
                 />
+            </section>
+            <section className="help-search" aria-label="Buscar en la ayuda">
                 <Searcher
                 value={busqueda}
                 onChange={(e) => cambiarBusqueda(e.target.value)}
@@ -676,23 +712,14 @@ function Ayuda() {
 
             
 
-            <div className="help-suggestions" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0.5rem", marginTop: "0.5rem" }}>
-                <span style={{ color: "var(--texto2)", fontSize: "0.85rem" }}>Búsquedas frecuentes:</span>
+            <div className="help-suggestions">
+                <span>Búsquedas frecuentes:</span>
                 {sugerencias.map((s) => (
                     <button
                         key={s}
                         type="button"
                         onClick={() => cambiarBusqueda(s)}
-                        style={{
-                            border: "0.0625rem solid var(--secundario)",
-                            background: "transparent",
-                            color: "var(--secundario)",
-                            borderRadius: "3.125rem",
-                            padding: "0.25rem 0.8rem",
-                            fontSize: "0.8rem",
-                            cursor: "pointer",
-                            font: "inherit",
-                        }}
+                        className="help-suggestion"
                     >
                         {s}
                     </button>
@@ -722,16 +749,16 @@ function Ayuda() {
             >
                 <h2>
                     {hayBusqueda ? "Resultados de la búsqueda" : "Preguntas frecuentes"}
-                    {nombreCategoriaActiva && <span style={{ color: "var(--texto2)", fontWeight: 400 }}> · {nombreCategoriaActiva}</span>}
+                    {nombreCategoriaActiva && <span className="help-category-active"> · {nombreCategoriaActiva}</span>}
                 </h2>
-                <span style={{ color: "var(--texto2)", fontSize: "0.9rem" }}>
+                <span className="help-results-count">
                     {preguntasFiltradas.length} {preguntasFiltradas.length === 1 ? "resultado" : "resultados"}
                     {(hayBusqueda || categoriaActiva) && (
                         <>
                             {" · "}
-                            <a onClick={limpiar} style={{ cursor: "pointer", color: "var(--secundario)" }}>
+                            <button type="button" onClick={limpiar} className="help-reset-link">
                                 Ver todas
-                            </a>
+                            </button>
                         </>
                     )}
                 </span>
@@ -746,60 +773,87 @@ function Ayuda() {
                         {resultadosEnOtrasCategorias > 0 ? (
                             <p style={{ marginTop: "0.5rem" }}>
                                 Hay {resultadosEnOtrasCategorias} {resultadosEnOtrasCategorias === 1 ? "resultado" : "resultados"} en otros temas.{" "}
-                                <a onClick={() => setCategoriaActiva(null)} style={{ cursor: "pointer", color: "var(--secundario)" }}>
+                                <button type="button" onClick={() => setCategoriaActiva(null)} className="help-reset-link">
                                     Buscar en todos los temas
-                                </a>
+                                </button>
                             </p>
                         ) : (
                             <p style={{ marginTop: "0.5rem" }}>
                                 Prueba con otras palabras (por ejemplo "contraseña", "herramienta" o "gases") o escríbenos a{" "}
-                                <a href="mailto:mantiadso@gmail.com" style={{ color: "var(--secundario)" }}>mantiadso@gmail.com</a>.
+                                <a href="mailto:mantiaCM@gmail.com" style={{ color: "var(--secundario)" }}>mantiaCM@gmail.com</a>.
                             </p>
                         )}
                     </div>
                 )}
 
-                <ul style={{ listStyle: "none" }}>
+                <ul className="help-question-list">
                     {preguntasFiltradas.map((p) => (
                         <li
                             key={p.id}
-                            className={`menu-desplegable ${abierta === p.id ? "activo" : ""}`}
+                            className={`help-question-item${abierta === p.id ? " activo" : ""}`}
                         >
-                            <a
+                            <button
+                                type="button"
+                                className="help-question"
                                 onClick={() => alternar(p.id)}
-                                role="button"
-                                tabIndex={0}
                                 aria-expanded={abierta === p.id}
-                                onKeyDown={(e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        alternar(p.id);
-                                    }
-                                }}
-                                style={{
-                                    cursor: "pointer",
-                                    color: "var(--texto)",
-                                    display: "flex",
-                                    gap: "0.8rem",
-                                    alignItems: "center",
-                                    padding: "0.7rem 0",
-                                }}
+                                aria-controls={`respuesta-${p.id}`}
                             >
-                                <i className="fa-solid fa-chevron-down flecha"></i>
-                                <span style={{ flex: 1 }}><strong>{p.pregunta}</strong></span>
-                            </a>
-                            <div className="submenu faq-answer">
-                                <p>{p.respuesta}</p>
-                            </div>
+                                <i className="fa-solid fa-chevron-down flecha" aria-hidden="true"></i>
+                                <span>{p.pregunta}</span>
+                            </button>
+                            {abierta === p.id && (
+                                <div id={`respuesta-${p.id}`} className="faq-answer">
+                                    <p>{p.respuesta}</p>
+                                </div>
+                            )}
                         </li>
                     ))}
                 </ul>
             </div>
 
+            <section className="help-manual" id="manual-usuario" aria-labelledby="manual-title">
+                <h2 id="manual-title">Manual de usuario</h2>
+                <p className="help-manual-intro">
+                    Aquí estarán disponibles las guías en PDF. El manual general aplica a todos los usuarios; algunas funciones dependen de tus permisos.
+                </p>
+                <div className="help-manual-list">
+                    <article className="help-manual-card">
+                        <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+                        <h3>Guía rápida de inicio</h3>
+                        <p>Primeros pasos para acceder a MANTIA y encontrar las funciones principales.</p>
+                        <div className="help-manual-placeholder" role="status">
+                            <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                            Espacio reservado para el PDF
+                        </div>
+                    </article>
+                    <article className="help-manual-card">
+                        <i className="fa-solid fa-book" aria-hidden="true"></i>
+                        <h3>Manual general de usuario</h3>
+                        <p>Guía general de uso para las funciones disponibles según tu rol y permisos.</p>
+                        <div className="help-manual-placeholder" role="status">
+                            <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                            Espacio reservado para el PDF
+                        </div>
+                    </article>
+                    {esSuperadministrador && (
+                        <article className="help-manual-card">
+                            <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
+                            <h3>Manual de Superadministrador</h3>
+                            <p>Guía de las funciones de administración exclusivas de este rol.</p>
+                            <div className="help-manual-placeholder" role="status">
+                                <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
+                                Espacio reservado para el PDF
+                            </div>
+                        </article>
+                    )}
+                </div>
+            </section>
+
             <section className="help-contact">
                 <h2>¿Necesitas más ayuda?</h2>
                 <div className="date" style={{ boxShadow: "var(--sombra-contenedor)" }}>
-                    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(15rem, 1fr))" }}>
+                    <div className="help-contact-list">
                         <FilaContacto icono="fa-solid fa-envelope" titulo="Correo" texto="MantiaCM@gmail.com" />
                         <FilaContacto icono="fa-solid fa-location-dot" titulo="Ubicación" texto="Centro Nacional Minero, Sogamoso, Boyacá" />
                     </div>
@@ -807,11 +861,13 @@ function Ayuda() {
             </section>
 
             <div className="btn-container help-actions">
-                <Link to="/about">
-                    <button className="btn-2" title="ir a acerca de">
-                        <i className="fa-solid fa-info-circle"></i>
-                        Acerca de MANTIA
-                    </button>
+                <a className="btn-2" href="#manual-usuario">
+                    <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+                    Ver manuales PDF
+                </a>
+                <Link className="btn-2" to="/about" title="Ir a acerca de">
+                    <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
+                    Acerca de MANTIA
                 </Link>
             </div>
         </div>

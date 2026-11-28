@@ -655,7 +655,7 @@ html.dark-theme .boton-accion__icono--dark {
     border-left: 2px solid var(--secundario);
 }
 
-.public-page .menu-desplegable.activo .faq-answer {
+.public-page .help-question-item.activo .faq-answer {
     max-height: none;
     overflow: visible;
     margin-top: 0.25rem;
