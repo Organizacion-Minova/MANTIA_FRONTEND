@@ -175,27 +175,27 @@ const equipoDesarrollo = [
     {
         nombre: "Santiago Garzon",
         rol: "Frontend",
-        imagen: "/santiago2.png",
+        imagen: "/santiago-garzon.jpg",
     },
     {
         nombre: "Kevin Castiblanco",
         rol: "Backend",
-        imagen: "/kev.jpeg",
+        imagen: "/kevin-castiblanco.jpg",
     },
     {
         nombre: "leonardo cuta",
         rol: "Frontend",
-        imagen: "/leox.jpeg",
+        imagen: "/leonardo-cuta.jpg",
     },
     {
         nombre: "Sebastian bohorquez",
         rol: "Base de datos",
-        imagen: "/seba.jpeg",
+        imagen: "/sebastian-bohorquez.jpg",
     },
         {
         nombre: "daniela rojas",
         rol: "Frontend",
-        imagen: "/mantia-log.png",
+        imagen: "/daniela-rojas.jpg",
     },
 ];
 

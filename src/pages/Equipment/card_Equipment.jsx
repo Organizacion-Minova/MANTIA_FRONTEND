@@ -46,6 +46,15 @@ export function CardEquipment() {
 
     if (cargando) return <LoadingScreen indeterminado />;
 
+    // Por ejemplo, una alerta que lleva a un equipo que ya se eliminó
+    if (error || !equipo) {
+        return (
+            <div className="cards-grid">
+                <p role="alert">No se pudo cargar el equipo. Es posible que haya sido eliminado.</p>
+            </div>
+        );
+    }
+
     return(
         <div className="cards-grid">
        

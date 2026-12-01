@@ -146,6 +146,11 @@ const RECURSOS_QUE_GENERAN_ALERTAS = new Set([
     "gas-measurements",
     "dailyuse",
     "inspections",
+    "machine-records",
+    "machine-tools",
+    "inspection-formats-equipment",
+    "inspection-formats-machine",
+    "admin",
 ]);
 
 function debeActualizarNotificaciones(url) {

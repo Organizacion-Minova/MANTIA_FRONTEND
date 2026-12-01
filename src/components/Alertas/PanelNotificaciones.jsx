@@ -77,7 +77,7 @@ function PanelNotificaciones({ abierto, animar, notificaciones, onMarcarTodas, o
                 )}
             </div>
 
-            <div className="alerts-footer">
+            <div className="alerts-footer" onClick={onCerrar}>
                 {/* <Link
                     to="/alerts"
                     className="btn-azul alerts-footer-link"

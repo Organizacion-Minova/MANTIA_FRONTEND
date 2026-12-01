@@ -16,6 +16,7 @@ export const ETIQUETAS_CATEGORIA = {
     inspeccion: "Inspección",
     gas: "Medición de gas",
     uso_diario: "Uso diario",
+    usuario: "Usuarios y roles",
 };
 
 // Estados de la base de datos => texto para el usuario
@@ -32,7 +33,7 @@ const ESTADOS = {
 function traducirMensaje(mensaje = "") {
     return mensaje.replace(
         /(cambió a estado: )(\w+)/,
-        (_, prefijo, estado) => `${prefijo}${ESTADOS[estado] ?? "Actualizado"}`
+        (_, prefijo, estado) => `${prefijo}${ESTADOS[estado] ?? estado}`
     );
 }
 

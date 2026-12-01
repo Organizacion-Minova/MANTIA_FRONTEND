@@ -2,6 +2,7 @@
 import { Link } from "react-router-dom";
 import "../../styles/Components.modules.css";
 import "../../styles/grid_content.css";
+import "../../styles/manual.css";
 import { useAuth } from "../../context/AuthContext.jsx";
 import AppLayout from "../../components/layout/AppLayout.jsx";
 import PublicLayout from "../../components/layout/PublicLayout.jsx";
@@ -542,7 +543,7 @@ function Ayuda() {
     };
 
     const nombreCategoriaActiva = categorias.find((c) => c.id === categoriaActiva)?.nombre;
-    const esSuperadministrador = isAuthenticated && tieneRol("Superadministrador");
+    const esAdministrador = isAuthenticated && tieneRol("Superadministrador", "Jefe de mina");
 
     /* ================= SIN SESIÓN: misma página pública de siempre ================= */
     if (!isAuthenticated) {
@@ -669,6 +670,10 @@ function Ayuda() {
                     <Link className="btn-2" to="/register">
                         <i className="fa-solid fa-user-plus" aria-hidden="true"></i>
                         Solicitar cuenta
+                    </Link>
+                    <Link className="btn-2" to="/manual" title="Ir al manual de usuario">
+                        <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+                        Manual de usuario
                     </Link>
                     <Link className="btn-2" to="/about" title="Ir a acerca de">
                         <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
@@ -815,36 +820,27 @@ function Ayuda() {
             <section className="help-manual" id="manual-usuario" aria-labelledby="manual-title">
                 <h2 id="manual-title">Manual de usuario</h2>
                 <p className="help-manual-intro">
-                    Aquí estarán disponibles las guías en PDF. El manual general aplica a todos los usuarios; algunas funciones dependen de tus permisos.
+                    El manual muestra solo las secciones de los módulos a los que tu rol tiene acceso, con capturas señaladas paso a paso.
                 </p>
                 <div className="help-manual-list">
                     <article className="help-manual-card">
                         <i className="fa-solid fa-book-open" aria-hidden="true"></i>
                         <h3>Guía rápida de inicio</h3>
-                        <p>Primeros pasos para acceder a MANTIA y encontrar las funciones principales.</p>
-                        <div className="help-manual-placeholder" role="status">
-                            <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
-                            Espacio reservado para el PDF
-                        </div>
+                        <p>Dónde está cada módulo, las notificaciones, tu perfil y la accesibilidad.</p>
+                        <Link className="btn-2 help-manual-link" to="/manual?seccion=3.1">Ver guía</Link>
                     </article>
                     <article className="help-manual-card">
                         <i className="fa-solid fa-book" aria-hidden="true"></i>
-                        <h3>Manual general de usuario</h3>
-                        <p>Guía general de uso para las funciones disponibles según tu rol y permisos.</p>
-                        <div className="help-manual-placeholder" role="status">
-                            <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
-                            Espacio reservado para el PDF
-                        </div>
+                        <h3>Manual de mi rol</h3>
+                        <p>Todas las funciones disponibles según tu rol y permisos. También puedes descargarlo en PDF.</p>
+                        <Link className="btn-2 help-manual-link" to="/manual">Abrir manual</Link>
                     </article>
-                    {esSuperadministrador && (
+                    {esAdministrador && (
                         <article className="help-manual-card">
                             <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
-                            <h3>Manual de Superadministrador</h3>
-                            <p>Guía de las funciones de administración exclusivas de este rol.</p>
-                            <div className="help-manual-placeholder" role="status">
-                                <i className="fa-regular fa-file-pdf" aria-hidden="true"></i>
-                                Espacio reservado para el PDF
-                            </div>
+                            <h3>Manual de administración</h3>
+                            <p>Solicitudes, usuarios, roles y copias de seguridad. Solo para administradores.</p>
+                            <Link className="btn-2 help-manual-link" to="/manual?seccion=5">Ver administración</Link>
                         </article>
                     )}
                 </div>
@@ -863,7 +859,7 @@ function Ayuda() {
             <div className="btn-container help-actions">
                 <a className="btn-2" href="#manual-usuario">
                     <i className="fa-solid fa-book-open" aria-hidden="true"></i>
-                    Ver manuales PDF
+                    Ver manuales
                 </a>
                 <Link className="btn-2" to="/about" title="Ir a acerca de">
                     <i className="fa-solid fa-info-circle" aria-hidden="true"></i>

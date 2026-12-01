@@ -52,11 +52,13 @@ test('la ayuda autenticada muestra el manual de usuario', async ({ page }) => {
 
   await expect(page.getByRole('heading', { name: 'Centro de ayuda' })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Manual de usuario' })).toBeVisible();
-  await page.getByRole('link', { name: 'Ver manuales PDF' }).click();
+  await page.getByRole('link', { name: 'Ver manuales' }).click();
   await expect(page.getByRole('heading', { name: 'Guía rápida de inicio' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual general de usuario' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual de Superadministrador' })).toBeVisible();
-  await expect(page.getByText('Espacio reservado para el PDF')).toHaveCount(3);
+  await expect(page.getByRole('heading', { name: 'Manual de mi rol' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Manual de administración' })).toBeVisible();
+  await page.getByRole('link', { name: 'Abrir manual' }).click();
+  await expect(page).toHaveURL(/\/manual/);
+  await expect(page.getByRole('navigation', { name: 'Secciones del manual' })).toBeVisible();
 });
 
 test('cerrar sesión devuelve a /login y bloquea de nuevo las rutas privadas', async ({ page }) => {

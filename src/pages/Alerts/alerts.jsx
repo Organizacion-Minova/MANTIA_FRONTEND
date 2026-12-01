@@ -151,9 +151,7 @@ function Alertas() {
         busqueda, setBusqueda, rangoFecha, setRangoFecha,
         filtrosEspeciales, setFiltroEspecial, itemsFiltrados: alertasFiltradas,
     } = useSearch(alertas, CAMPOS_BUSQUEDA, "fecha");
-    const hayRangoFechaActivo = typeof rangoFecha === "string"
-        ? rangoFecha.trim() !== ""
-        : Object.values(rangoFecha || {}).some((v) => v !== "" && v != null);
+    const hayRangoFechaActivo = rangoFecha !== "";
     const hayFiltros =
         busqueda.trim() !== "" ||
         hayRangoFechaActivo ||
@@ -161,7 +159,7 @@ function Alertas() {
 
     const handleBorrarFiltros = () => {
         setBusqueda("");
-        setRangoFecha({ fecha_inicio: "", fecha_fin: "" });
+        setRangoFecha("");
         Object.keys(filtrosEspeciales).forEach((campo) => setFiltroEspecial(campo, ""));
         setPaginaActual(1);
     };
@@ -173,11 +171,25 @@ function Alertas() {
 
     useEffect(() => {
         let activo = true;
-        obtenerHistorialNotificaciones()
+        const cargar = () => obtenerHistorialNotificaciones()
             .then((datos) => { if (activo) setAlertas(datos.map(prepararAlerta)); })
             .catch((error) => console.error("No se pudieron cargar las alertas", error))
             .finally(() => { if (activo) setCargando(false); });
-        return () => { activo = false; };
+        const cargarSiSeVe = () => { if (document.visibilityState === "visible") cargar(); };
+
+        cargar();
+
+        // La tabla se mantiene al día igual que la campana: cada 30 s, al volver a la pestaña y tras un cambio
+        const intervalo = window.setInterval(cargarSiSeVe, 30000);
+        window.addEventListener("notificaciones:actualizar", cargar);
+        document.addEventListener("visibilitychange", cargarSiSeVe);
+
+        return () => {
+            activo = false;
+            window.clearInterval(intervalo);
+            window.removeEventListener("notificaciones:actualizar", cargar);
+            document.removeEventListener("visibilitychange", cargarSiSeVe);
+        };
     }, []);
 
     const avisarALaCampana = () => window.dispatchEvent(new Event("notificaciones:actualizar"));
@@ -282,12 +294,14 @@ function Alertas() {
                                         <td>
                                             <div className="btn-container__acciones">
                                                 {ruta && (
-                                                    <BotonLink 
-                                                        link={ruta} 
-                                                        clase="btn-azul" 
-                                                        img={verIcono} 
-                                                        titulo="Ir a la pantalla de esta alerta" 
-                                                    />
+                                                    <span onClick={() => { if (!n.leida) handleMarcarLeida(n.id); }}>
+                                                        <BotonLink
+                                                            link={ruta}
+                                                            clase="btn-azul"
+                                                            img={verIcono}
+                                                            titulo="Ir a la pantalla de esta alerta"
+                                                        />
+                                                    </span>
                                                 )}
                                                 {!n.leida && (
                                                     <BotonAccion
