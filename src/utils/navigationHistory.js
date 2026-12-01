@@ -188,6 +188,11 @@ export const RUTAS_HISTORIAL = [
     },
 
       {
+        path: "/manual",
+        titulo: "Manual de usuario",
+    },
+
+      {
         path: "/about",
         titulo: "Acerca de",
     },

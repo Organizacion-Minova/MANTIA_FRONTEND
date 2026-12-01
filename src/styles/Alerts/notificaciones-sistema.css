@@ -491,3 +491,53 @@
     .confirmar-acciones { flex-direction: column-reverse; }
     .confirmar-acciones button { width: 100%; }
 }
+/* ============ Modo oscuro ============ */
+/* Fondo oscuro y opaco con un toque del color del nivel, texto claro y borde del nivel */
+html.dark-theme {
+    --alerta-info-oscuro: #4FD1BB;
+    --alerta-texto-oscuro: #EEF2F1;
+}
+
+html.dark-theme .demo-success-banner { --nivel: var(--color-success); }
+html.dark-theme .demo-error-banner   { --nivel: var(--rojo); }
+html.dark-theme .demo-warning-banner { --nivel: var(--color-warning); }
+html.dark-theme .demo-info-banner    { --nivel: var(--alerta-info-oscuro); }
+
+html.dark-theme :is(.demo-success-banner, .demo-error-banner, .demo-warning-banner, .demo-info-banner) {
+    background: color-mix(in srgb, var(--nivel) 14%, var(--contenedor));
+    border-color: var(--nivel);
+}
+html.dark-theme :is(.demo-success-banner, .demo-error-banner, .demo-warning-banner, .demo-info-banner) :is(strong, span, p, .success-text, .error-text, .cerrar-toast) {
+    color: var(--alerta-texto-oscuro);
+}
+html.dark-theme :is(.svg-check-circle, .svg-error-circle, .svg-warning-circle, .svg-info-circle) { color: var(--nivel); }
+
+/* Panel de la campana */
+html.dark-theme .alerta-item { --alerta-color: var(--alerta-info-oscuro); }
+html.dark-theme .alerta-item.nivel-danger  { --alerta-color: var(--rojo); }
+html.dark-theme .alerta-item.nivel-warning { --alerta-color: var(--color-warning); }
+html.dark-theme .alerta-item.nivel-success { --alerta-color: var(--color-success); }
+html.dark-theme .alerta-item.sin-leer { background: color-mix(in srgb, var(--alerta-color) 9%, var(--contenedor)); }
+html.dark-theme .alerta-item:is(.sin-leer, .con-enlace):hover { background: color-mix(in srgb, var(--alerta-color) 18%, var(--contenedor)); }
+html.dark-theme .alerta-item.leida { opacity: .75; }
+html.dark-theme .alerta-icono { background: color-mix(in srgb, var(--alerta-color) 38%, var(--contenedor)); }
+html.dark-theme .alerta-icono img { filter: brightness(0) invert(1); }
+html.dark-theme .alerta-titulo strong { color: var(--alerta-texto-oscuro); }
+html.dark-theme .alerts-tab.activa {
+    background: color-mix(in srgb, var(--alerta-info-oscuro) 22%, var(--contenedor));
+    border-color: var(--alerta-info-oscuro);
+    color: var(--alerta-texto-oscuro);
+}
+html.dark-theme .alerts-header .alerts-contador { background: #B93A3A; color: #fff; }
+html.dark-theme .alerts-footer-link { color: #fff; }
+
+/* Etiquetas de nivel de la pantalla Alertas */
+html.dark-theme .badge-grave      { --nivel: var(--rojo); }
+html.dark-theme .badge-importante { --nivel: var(--color-warning); }
+html.dark-theme .badge-info       { --nivel: var(--alerta-info-oscuro); }
+html.dark-theme .badge-bien       { --nivel: var(--color-success); }
+html.dark-theme .nivel-badge:is(.badge-grave, .badge-importante, .badge-info, .badge-bien) {
+    background: color-mix(in srgb, var(--nivel) 16%, var(--contenedor));
+    border-color: color-mix(in srgb, var(--nivel) 60%, transparent);
+    color: color-mix(in srgb, var(--nivel) 80%, #fff);
+}

@@ -39,7 +39,10 @@ export function useSearch(items = [], searchFields = [], dateField = 'created_at
                 else if (rangoFecha === '7_dias') {
                     const hace7Dias = new Date(hoy);
                     hace7Dias.setDate(hoy.getDate() - 7);
-                    if (fechaItem < hace7Dias || fechaItem > hoy) return false;
+                    // "hoy" es medianoche: el límite es el final del día para incluir lo de hoy
+                    const finDeHoy = new Date(hoy);
+                    finDeHoy.setHours(23, 59, 59, 999);
+                    if (fechaItem < hace7Dias || fechaItem > finDeHoy) return false;
                 }
                 else if (rangoFecha === 'mes') {
                     if (
