@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PhotoIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { ChevronDownIcon } from '@heroicons/react/16/solid';
 import { Boton, BotonAccion } from '../../components/common/Button.jsx';
@@ -139,6 +139,78 @@ export function Textarea({ label, id, name, rows = 3, placeholder, value, onChan
 
 // Select
 export function Select({ label, id, name, value, onChange, opciones = [], required = false, disabled = false }) {
+    const [abierto, setAbierto] = useState(false);
+    const [busqueda, setBusqueda] = useState("");
+    const [indiceActivo, setIndiceActivo] = useState(0);
+    const contenedorRef = useRef(null);
+    const botonRef = useRef(null);
+    const busquedaRef = useRef(null);
+
+    const obtenerValor = (opcion) => typeof opcion === "object" ? opcion.valor : opcion;
+    const obtenerEtiqueta = (opcion) => typeof opcion === "object" ? opcion.etiqueta : opcion;
+    const normalizarTexto = (texto) => String(texto ?? "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase();
+    const opcionesFiltradas = opciones
+        .map((opcion, indice) => ({ opcion, indice }))
+        .filter(({ opcion }) => normalizarTexto(obtenerEtiqueta(opcion)).includes(normalizarTexto(busqueda)));
+    const opcionSeleccionada = opciones.find(
+        (opcion) => String(obtenerValor(opcion) ?? "") === String(value ?? "")
+    );
+
+    useEffect(() => {
+        if (abierto) busquedaRef.current?.focus();
+    }, [abierto]);
+
+    useEffect(() => {
+        if (!abierto) return undefined;
+
+        const cerrarAlHacerClicFuera = (event) => {
+            if (!contenedorRef.current?.contains(event.target)) setAbierto(false);
+        };
+        document.addEventListener("mousedown", cerrarAlHacerClicFuera);
+        return () => document.removeEventListener("mousedown", cerrarAlHacerClicFuera);
+    }, [abierto]);
+
+    const abrir = () => {
+        if (disabled) return;
+        setBusqueda("");
+        setIndiceActivo(Math.max(0, opciones.findIndex(
+            (opcion) => String(obtenerValor(opcion) ?? "") === String(value ?? "")
+        )));
+        setAbierto(true);
+    };
+
+    const seleccionar = (opcion) => {
+        const nuevoValor = String(obtenerValor(opcion) ?? "");
+        onChange?.({
+            target: { id, name, value: nuevoValor },
+            currentTarget: { id, name, value: nuevoValor },
+        });
+        setAbierto(false);
+        setBusqueda("");
+        botonRef.current?.focus();
+    };
+
+    const manejarTeclaBusqueda = (event) => {
+        if (event.key === "Escape") {
+            setAbierto(false);
+            botonRef.current?.focus();
+        } else if (event.key === "ArrowDown") {
+            event.preventDefault();
+            setIndiceActivo((indice) => Math.min(indice + 1, opcionesFiltradas.length - 1));
+        } else if (event.key === "ArrowUp") {
+            event.preventDefault();
+            setIndiceActivo((indice) => Math.max(indice - 1, 0));
+        } else if (event.key === "Enter") {
+            event.preventDefault();
+            if (opcionesFiltradas[indiceActivo]) {
+                seleccionar(opcionesFiltradas[indiceActivo].opcion);
+            }
+        }
+    };
+
     return (
         <div className="form-field-wrapper">
             {label && (
@@ -146,23 +218,82 @@ export function Select({ label, id, name, value, onChange, opciones = [], requir
                     {label} {required && <span className="form-required-star">*</span>}
                 </label>
             )}
-            <div style={{ marginTop: '0.5rem' }} className="form-select-wrapper">
+            <div
+                ref={contenedorRef}
+                style={{ marginTop: '0.5rem' }}
+                className={`form-select-wrapper ${abierto ? "is-open" : ""}`}
+            >
                 <select
-                    id={id}
+                    id={id ? `${id}-native` : undefined}
                     name={name}
                     value={value}
-                    onChange={onChange}
+                    onChange={() => {}}
                     required={required}
                     disabled={disabled}
-                    className="form-select"
+                    className="sr-only"
+                    aria-hidden="true"
+                    tabIndex={-1}
                 >
                 {opciones.map((op, idx) => (
-                    <option key={idx} value={typeof op === "object" ? op.valor : op}>
-                    {typeof op === "object" ? op.etiqueta : op}
+                    <option key={idx} value={obtenerValor(op)}>
+                    {obtenerEtiqueta(op)}
                     </option>
                 ))}
                 </select>
-                <ChevronDownIcon aria-hidden="true" className="form-select-icon" />
+                <button
+                    ref={botonRef}
+                    id={id}
+                    type="button"
+                    className="form-select"
+                    aria-haspopup="listbox"
+                    aria-expanded={abierto}
+                    aria-controls={id ? `${id}-listbox` : undefined}
+                    aria-required={required}
+                    disabled={disabled}
+                    onClick={() => abierto ? setAbierto(false) : abrir()}
+                >
+                    <span>{opcionSeleccionada ? obtenerEtiqueta(opcionSeleccionada) : ""}</span>
+                    <ChevronDownIcon aria-hidden="true" className="form-select-icon" />
+                </button>
+                {abierto && (
+                    <div className="form-select-menu">
+                        <input
+                            ref={busquedaRef}
+                            type="search"
+                            className="form-select-search"
+                            placeholder="Buscar..."
+                            aria-label={`Buscar ${label || "opciones"}`}
+                            value={busqueda}
+                            onChange={(event) => {
+                                setBusqueda(event.target.value);
+                                setIndiceActivo(0);
+                            }}
+                            onKeyDown={manejarTeclaBusqueda}
+                        />
+                        <div id={id ? `${id}-listbox` : undefined} className="form-select-options" role="listbox">
+                            {opcionesFiltradas.length > 0 ? opcionesFiltradas.map(({ opcion, indice }, indiceFiltrado) => {
+                                const valorOpcion = obtenerValor(opcion);
+                                const etiquetaOpcion = obtenerEtiqueta(opcion);
+                                const activa = indiceFiltrado === indiceActivo;
+                                return (
+                                    <button
+                                        key={indice}
+                                        type="button"
+                                        role="option"
+                                        aria-selected={String(valorOpcion ?? "") === String(value ?? "")}
+                                        className={`form-select-option ${activa ? "is-active" : ""}`}
+                                        onMouseEnter={() => setIndiceActivo(indiceFiltrado)}
+                                        onClick={() => seleccionar(opcion)}
+                                    >
+                                        {etiquetaOpcion}
+                                    </button>
+                                );
+                            }) : (
+                                <p className="form-select-empty">No se encontraron opciones</p>
+                            )}
+                        </div>
+                    </div>
+                )}
             </div>
         </div>
     );

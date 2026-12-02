@@ -1,5 +1,5 @@
-import { useState, useEffect, useCallback } from "react";
-import { useParams } from "react-router-dom";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { useLocation, useParams } from "react-router-dom";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome,Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Time, Select } from '../../components/common/forms';
@@ -26,9 +26,11 @@ import pdfIcon from "../../assets/icons/pdf.svg";
 import pdfIconDark from "../../assets/icons/pdf2.svg";
 import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
+import verIcono  from "../../assets/icons/ver.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 
 const obtenerClaveBorrador = (usuarioId) => `mantia_borrador_uso_diario_${usuarioId}`;
+const CAMPOS_BUSQUEDA_MAQUINAS = ["name", "code", "model"];
 
 const obtenerBorrador = (usuarioId) => {
     if (!usuarioId) return null;
@@ -348,8 +350,9 @@ function Formulario({onCancel, onGuardado, registroEditar, usuarioId, maquinaIdF
         </Form>
     )
 }
-export function UsoDiario(){
+export function UsoDiario( titulo='Mantia uso diario'){
     const { id: maquinaIdFija } = useParams();
+    const location = useLocation();
     const { usuario } = useAuth();
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -357,7 +360,9 @@ export function UsoDiario(){
     const [registroEditar, setRegistroEditar] = useState([]);
     let [maquinas, setMaquinas] = useState([]);
     const [maquinaSeleccionada, setMaquinaSeleccionada] = useState(maquinaIdFija ?? "");
-    const [cargando, setCargando]=useState(true)
+    const [cargandoRegistros, setCargandoRegistros] = useState(true);
+    const [cargandoMaquinas, setCargandoMaquinas] = useState(true);
+    const cargando = cargandoRegistros || cargandoMaquinas;
 
     const { busqueda, setBusqueda, rangoFecha, setRangoFecha, itemsFiltrados}=useSearch(
         registro,
@@ -372,39 +377,37 @@ export function UsoDiario(){
         setPaginaActual(1);
     };
 
-    const cargarRegistros = async () => {
-        setCargando(true);
-        GetDailyUse()
-            .then((data) => {
-                setRegistro(data);
-            })
-            .catch((error) => {
-                console.error("Error al obtener los registros:", error);
-            })
-            .finally(() => {
-                setCargando(false);
-            });
-    };
+    const cargarRegistros = useCallback(async () => {
+        setCargandoRegistros(true);
+        try {
+            setRegistro(await GetDailyUse());
+        } catch (error) {
+            console.error("Error al obtener los registros:", error);
+        } finally {
+            setCargandoRegistros(false);
+        }
+    }, []);
     useEffect(() => {
         cargarRegistros();
-    }, []);
-    const cargarMaquinas = useCallback(async () => {
-        setCargando(true);
-        GetMachine()
-            .then((data) => {
-                setMaquinas(data);
-                if (maquinaIdFija) {
-                    setMaquinaSeleccionada(String(maquinaIdFija));
-                } else if (data.length > 0) {
-                    setMaquinaSeleccionada(String(data[0].id));
-                }
-            })
-            .catch((error) => {
-                console.error("Error al obtener las máquinas:", error);
-            })
-            .finally(() => {
-                setCargando(false);
-            });
+    }, [cargarRegistros]);
+    useEffect(() => {
+        document.title = `Mantia uso diario`;
+    }, [titulo]);
+        const cargarMaquinas = useCallback(async () => {
+        setCargandoMaquinas(true);
+        try {
+            const data = await GetMachine();
+            setMaquinas(data);
+            if (maquinaIdFija) {
+                setMaquinaSeleccionada(String(maquinaIdFija));
+            } else if (data.length > 0) {
+                setMaquinaSeleccionada(String(data[0].id));
+            }
+        } catch (error) {
+            console.error("Error al obtener las máquinas:", error);
+        } finally {
+            setCargandoMaquinas(false);
+        }
     }, [maquinaIdFija]);
     useEffect(() => {
         cargarMaquinas();
@@ -453,11 +456,144 @@ export function UsoDiario(){
     const maquinaSeleccionadaActual = maquinas.find(
         (machine) => String(machine.id) === String(maquinaSeleccionada)
     );
+    const maquinasConRegistros = useMemo(() => {
+        const conteos = registro.reduce((resultado, r) => {
+            const idMaquina = String(r.machine_id);
+            resultado.set(idMaquina, (resultado.get(idMaquina) || 0) + 1);
+            return resultado;
+        }, new Map());
+
+        return maquinas.map((machine) => {
+            const cantidadRegistros = conteos.get(String(machine.id)) || 0;
+            return {
+                ...machine,
+                cantidadRegistros,
+                filtroRegistros: cantidadRegistros > 0 ? "si" : "no",
+            };
+        });
+    }, [maquinas, registro]);
+    const {
+        busqueda: busquedaMaquinas,
+        setBusqueda: setBusquedaMaquinas,
+        filtrosEspeciales: filtrosMaquinas,
+        setFiltroEspecial: setFiltroMaquinas,
+        itemsFiltrados: maquinasFiltradas,
+    } = useSearch(maquinasConRegistros, CAMPOS_BUSQUEDA_MAQUINAS);
+    const {
+        datosPagina: maquinasPagina,
+        paginaActual: paginaMaquinasActual,
+        totalPaginas: totalPaginasMaquinas,
+        setPaginaActual: setPaginaMaquinas,
+    } = usePaginacion(maquinasFiltradas, 7);
+    const hayFiltrosMaquinas = busquedaMaquinas.trim() !== "" || Boolean(filtrosMaquinas.filtroRegistros);
+    const borrarFiltrosMaquinas = () => {
+        setBusquedaMaquinas("");
+        setFiltroMaquinas("filtroRegistros", "");
+        setPaginaMaquinas(1);
+    };
     const maquinasVisibles = maquinaIdFija
         ? maquinas.filter((machine) => String(machine.id) === String(maquinaIdFija))
         : maquinas;
     if (cargando) 
         return <LoadingScreen indeterminado/>
+
+    if (!maquinaIdFija) {
+        return (
+            <div className="list-grid">
+                <header>
+                    <PageWelcome
+                        titulo="USO DIARIO"
+                        descripcion="Selecciona una máquina para consultar sus registros de uso diario."
+                        mostrarHistorial={true}
+                    />
+                    <Searcher
+                        value={busquedaMaquinas}
+                        onChange={(event) => {
+                            setBusquedaMaquinas(event.target.value);
+                            setPaginaMaquinas(1);
+                        }}
+                        placeholder="Buscar por nombre, código o modelo de máquina"
+                        filtrosAdicionales={
+                            <>
+                                <Select
+                                    id="filtro-registros-maquina"
+                                    name="filtro-registros-maquina"
+                                    value={filtrosMaquinas.filtroRegistros || ""}
+                                    onChange={(event) => {
+                                        setFiltroMaquinas("filtroRegistros", event.target.value);
+                                        setPaginaMaquinas(1);
+                                    }}
+                                    opciones={[
+                                        { valor: "", etiqueta: "Todos los registros" },
+                                        { valor: "si", etiqueta: "Con registros" },
+                                        { valor: "no", etiqueta: "Sin registros" },
+                                    ]}
+                                />
+                                {hayFiltrosMaquinas && (
+                                    <BotonAccion
+                                        clase="btn-borrar"
+                                        icono={reestablecerFiltrosIcon}
+                                        texto="Borrar filtros"
+                                        onClick={borrarFiltrosMaquinas}
+                                        titulo="Quitar la búsqueda y el filtro de registros"
+                                    />
+                                )}
+                            </>
+                        }
+                    />
+                </header>
+                <div className="table-responsive">
+                    <table className="table">
+                        <thead>
+                            <tr>
+                                <th>Máquina</th>
+                                <th>Registros guardados</th>
+                                <th>Tiene registros</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {maquinasPagina.map((machine) => (
+                                    <tr key={machine.id}>
+                                        <td>{machine.name}</td>
+                                        <td>
+                                            {machine.cantidadRegistros} {machine.cantidadRegistros === 1 ? "registro guardado" : "registros guardados"}
+                                        </td>
+                                        <td>{machine.cantidadRegistros > 0 ? "Sí" : "No"}</td>
+                                        <td>
+                                            <BotonLink
+                                                link={`/machines/cardMachine/${machine.id}/dailyuse`}
+                                                clase="btn-azul"
+                                                img={verIcono}
+                                                titulo={`Ver registros de uso diario de ${machine.name}`}
+                                                state={{ desdeListadoUsoDiario: true }}
+                                            />
+                                        </td>
+                                    </tr>
+                            ))}
+                            {maquinasFiltradas.length === 0 && (
+                                <tr>
+                                    <td colSpan="4">
+                                        {maquinas.length === 0
+                                            ? "No hay máquinas registradas."
+                                            : "No se encontraron máquinas con esos filtros."}
+                                    </td>
+                                </tr>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
+                <div className="btn-container-page">
+                    <div className="btn-container"></div>
+                    <Paginacion
+                        paginaActual={paginaMaquinasActual}
+                        totalPaginas={totalPaginasMaquinas}
+                        setPaginaActual={setPaginaMaquinas}
+                    />
+                </div>
+            </div>
+        );
+    }
 
     return(
         <div className="list-grid">
@@ -504,21 +640,7 @@ export function UsoDiario(){
                         <tr>
                             <th colSpan="2">NOMBRE MÁQUINA:</th>
                             <td colSpan="5" >
-                                <Select
-                                    id="maquinas"
-                                    name="maquinas"
-                                    value={maquinaSeleccionada}
-                                    onChange={(e) => {
-                                        setMaquinaSeleccionada(e.target.value);
-                                        setPaginaActual(1);
-                                    }}
-                                    disabled={Boolean(maquinaIdFija)}
-                                    opciones={maquinaIdFija
-                                        ? (maquinasVisibles.length
-                                            ? maquinasVisibles.map((machine) => ({ valor: machine.id, etiqueta: machine.name }))
-                                            : [{ valor: maquinaIdFija, etiqueta: "Máquina seleccionada" }])
-                                        : maquinasVisibles.map((machine) => ({ valor: machine.id, etiqueta: machine.name }))}
-                                />
+                                {maquinaSeleccionadaActual?.name ?? "Máquina no seleccionada"}
                             </td>
                         </tr>
                         <tr>
@@ -586,11 +708,18 @@ export function UsoDiario(){
                     {maquinaIdFija && (
                         <div className="footer-btns">
                             <BotonLink
-                                link={`/machines/cardMachine/${maquinaIdFija}`}
+                                link={location.state?.desdeListadoUsoDiario
+                                    ? "/dailyuse"
+                                    : `/machines/cardMachine/${maquinaIdFija}`}
                                 clase="btn-regresar"
                                 img={izquierdaIcon}
                                 imgDark={izquierdaIcon2}
-                                texto="Volver a la máquina"
+                                texto={location.state?.desdeListadoUsoDiario
+                                    ? "Volver al listado de uso diario"
+                                    : "Volver a la máquina"}
+                                titulo={location.state?.desdeListadoUsoDiario
+                                    ? "Volver a la lista de máquinas"
+                                    : "Volver a la ficha de la máquina"}
                             />
                         </div>
                     )}
