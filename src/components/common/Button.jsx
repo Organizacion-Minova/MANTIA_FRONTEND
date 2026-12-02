@@ -111,9 +111,9 @@ export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, 
     );
 }
 
-export function BotonLink({link,clase,texto,icono,img,imgDark,titulo}){
+export function BotonLink({link,clase,texto,icono,img,imgDark,titulo,state}){
     return(
-        <Link to={link}><button  className={clase} title={titulo}>
+        <Link to={link} state={state}><button  className={clase} title={titulo}>
             {img ? (
                 <>
                     <img

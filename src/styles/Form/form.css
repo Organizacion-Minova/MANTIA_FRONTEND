@@ -297,36 +297,99 @@
 .form-select {
     grid-column: 1;
     grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
     width: 100%;
-    appearance: none;
+    padding: 0.375rem 0.75rem;
     border-radius: 0.375rem;
     background-color: var(--contenedor);
-    padding: 0.375rem 2rem 0.375rem 0.75rem;
-    font-size: 0.875rem;
-    line-height: 1.5;
-    flex-wrap: wrap;
-    color: var(--texto);
     border: 1px solid var(--borde-contenedor);
     box-sizing: border-box;
-    transition: border-color 0.2s, box-shadow 0.2s;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    font-family: inherit;
+    color: var(--texto);
+    text-align: left;
+    cursor: pointer;
 }
 
-.form-select:focus {
+.form-select:focus,
+.form-select-search:focus {
     outline: none;
     border-color: var(--acento-mantia);
-    box-shadow: 0 0 0 1px var(--acento-mantia);
+}
+
+.form-select:disabled {
+    cursor: not-allowed;
+    opacity: 0.65;
+}
+
+.form-select-wrapper.is-open {
+    z-index: 20;
 }
 
 .form-select-icon {
     pointer-events: none;
-    grid-column: 1;
-    grid-row: 1;
-    margin-right: 0.5rem;
     width: 1.25rem;
     height: 1.25rem;
-    align-self: center;
-    justify-self: end;
+    flex-shrink: 0;
     color: var(--texto2);
+}
+
+.form-select-menu {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 100;
+    width: 100%;
+    padding: 0.25rem;
+    box-sizing: border-box;
+    border: 1px solid var(--borde-contenedor);
+    border-radius: 0.375rem;
+    background: var(--contenedor);
+}
+
+.form-select-search,
+.form-select-option {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0.5rem;
+    color: var(--texto);
+    font: inherit;
+    text-align: left;
+}
+
+.form-select-search {
+    border: 1px solid var(--borde-contenedor);
+    border-radius: 0.25rem;
+    background: var(--fondo);
+}
+
+.form-select-options {
+    max-height: 12rem;
+    margin-top: 0.25rem;
+    overflow-y: auto;
+}
+
+.form-select-option {
+    display: block;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+}
+
+.form-select-option:hover,
+.form-select-option.is-active {
+    background: var(--fondo);
+}
+
+.form-select-empty {
+    margin: 0;
+    padding: 0.5rem;
+    color: var(--texto2);
+    font-size: 0.875rem;
 }
 
 /* Dropzone (Subida de archivos) */
