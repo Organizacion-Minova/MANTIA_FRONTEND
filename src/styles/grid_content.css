@@ -547,18 +547,19 @@
 }
 
 /* Los temas acompañan la lista mientras se baja: no queda espacio vacío al lado */
+/* La columna ocupa todo el alto de las preguntas y los temas se quedan fijos solo dentro de ella:
+   al terminar las preguntas se detienen y no tapan "¿Necesitas más ayuda?" */
 .help-lateral {
   grid-area: lateral;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  align-self: start;
+  align-self: stretch;
+  min-width: 0;
+}
+.help-lateral .help-categories {
   position: sticky;
   top: 6rem; /* debajo de la barra superior */
   max-height: calc(100vh - 7rem);
   overflow-y: auto;
   scrollbar-width: thin;
-  min-width: 0;
 }
 .help-lateral .help-category-list { gap: 0.6rem; }
 .help-lateral .help-category-list .date { padding: 0.7rem 1rem; }
@@ -777,6 +778,7 @@
   .help-grid-authenticated .help-category-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
   .help-grid-authenticated { grid-template-rows: none; }
   .help-lateral { display: contents; }
+  .help-lateral .help-categories { position: static; max-height: none; overflow: visible; }
   .help-lateral .help-category-list .date { padding: revert-layer; }
 }
 
