@@ -188,7 +188,7 @@ export const RUTAS_HISTORIAL = [
     },
 
       {
-        path: "/manual",
+        path: "/help/manual",
         titulo: "Manual de usuario",
     },
 

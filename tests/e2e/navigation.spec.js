@@ -51,13 +51,8 @@ test('la ayuda autenticada muestra el manual de usuario', async ({ page }) => {
   await page.goto('/help');
 
   await expect(page.getByRole('heading', { name: 'Centro de ayuda' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual de usuario' })).toBeVisible();
-  await page.getByRole('link', { name: 'Ver manuales' }).click();
-  await expect(page.getByRole('heading', { name: 'Guía rápida de inicio' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual de mi rol' })).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Manual de administración' })).toBeVisible();
-  await page.getByRole('link', { name: 'Abrir manual' }).click();
-  await expect(page).toHaveURL(/\/manual/);
+  await page.getByRole('link', { name: 'Manual de usuario' }).click();
+  await expect(page).toHaveURL(/\/help\/manual/);
   await expect(page.getByRole('navigation', { name: 'Secciones del manual' })).toBeVisible();
 });
 

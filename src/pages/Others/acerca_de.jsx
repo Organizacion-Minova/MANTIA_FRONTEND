@@ -65,28 +65,6 @@ function Tarjeta({ icono, titulo, texto }) {
     );
 }
 
-function Chip({ icono, children }) {
-    return (
-        <span
-            style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "0.4rem",
-                border: "0.125rem solid var(--secundario)",
-                color: "var(--secundario)",
-                borderRadius: "3.125rem",
-                padding: "0.4rem 0.9rem",
-                fontSize: "0.8rem",
-                fontWeight: 700,
-                margin: "0.25rem 0.5rem 0.25rem 0",
-            }}
-        >
-            <i className={icono}></i>
-            {children}
-        </span>
-    );
-}
-
 function FilaContacto({ icono, titulo, texto }) {
     return (
         <div
@@ -150,23 +128,13 @@ const valores = [
     },
 ];
 
-const tecnologias = [
-    {
-        icono: "fa-brands fa-react",
-        nombre: "React",
-    },
-    {
-        icono: "fa-solid fa-bolt",
-        nombre: "Vite",
-    },
-    {
-        icono: "fa-solid fa-route",
-        nombre: "React Router",
-    },
-    {
-        icono: "fa-solid fa-palette",
-        nombre: "CSS a medida",
-    },
+const funciones = [
+    { icono: "fa-solid fa-screwdriver-wrench", titulo: "Herramientas", texto: "Inventario por condición y aviso de stock bajo." },
+    { icono: "fa-solid fa-tractor", titulo: "Máquinas y equipos", texto: "Hoja de vida, estado, ubicación y ficha técnica." },
+    { icono: "fa-solid fa-clipboard-check", titulo: "Inspecciones", texto: "Preoperacionales y uso diario con firma." },
+    { icono: "fa-solid fa-wind", titulo: "Medición de gases", texto: "Registro diario y alerta si un gas sale de rango." },
+    { icono: "fa-solid fa-bell", titulo: "Alertas", texto: "Avisos según el rol de cada persona." },
+    { icono: "fa-solid fa-file-export", titulo: "Reportes", texto: "Exporta a PDF y Excel cuando lo necesites." },
 ];
 
 /* ----------------------- equipo de desarrollo ----------------------- */
@@ -448,6 +416,29 @@ function ContenidoAcerca({ isAuthenticated }) {
                         titulo="Ubicación"
                         texto="Centro Nacional Minero, Sogamoso, Boyacá"
                     />
+                </div>
+
+            {/* ================= QUÉ PUEDES HACER ================= */}
+
+                <div
+                    className="date about-tech"
+                    style={{ textAlign: "left", width: "100%", boxShadow: "var(--sombra-contenedor)" }}
+                >
+                    <h3>
+                        <i className="fa-solid fa-list-check"></i>{" "}
+                        Qué puedes hacer en MANTIA
+                    </h3>
+                    <ul className="about-funciones">
+                        {funciones.map((f) => (
+                            <li key={f.titulo}>
+                                <Circulo icono={f.icono} tamano="2.25rem" />
+                                <div>
+                                    <strong>{f.titulo}</strong>
+                                    <span>{f.texto}</span>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
                 </div>
 
             {/* ================= BOTONES ================= */}
