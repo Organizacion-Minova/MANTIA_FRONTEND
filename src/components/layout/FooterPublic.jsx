@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import logoMantia from "../../assets/img/mantia-cm.jpg";
 
 const icons = {
   mail: "M4 4h16v16H4V4z M4 6l8 7 8-7",
@@ -65,7 +66,7 @@ export default function FooterPublic() {
         <div className="mt-footer-col">
           <div className="mt-footer-logo-row">
             <img
-              src="src/assets/img/mantia-cm.jpg"
+              src={logoMantia}
               alt="MANTIA"
               className="mt-footer-logo-img"
             />

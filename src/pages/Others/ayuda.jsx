@@ -9,7 +9,8 @@ import PublicLayout from "../../components/layout/PublicLayout.jsx";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { BotonAccion } from "../../components/common/Button";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
-import { useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { crearBuscador } from "../../utils/busquedaInteligente";
 
 
 /* ---------- pequeños bloques reutilizables de la página ---------- */
@@ -35,7 +36,7 @@ function Circulo({ icono, tamano = "2.5rem" }) {
     );
 }
 
-function TarjetaCategoria({ icono, nombre, cantidad, activa, onClick }) {
+function TarjetaCategoria({ icono, nombre, cantidad, activa, onClick, unidad = ["pregunta", "preguntas"] }) {
     const [hover, setHover] = useState(false);
     return (
         <button
@@ -63,7 +64,7 @@ function TarjetaCategoria({ icono, nombre, cantidad, activa, onClick }) {
             <div style={{ flex: 1 }}>
                 <strong style={{ display: "block", color: "var(--texto)" }}>{nombre}</strong>
                 <span style={{ fontSize: "0.8rem", color: "var(--texto2)" }}>
-                    {cantidad} {cantidad === 1 ? "pregunta" : "preguntas"}
+                    {cantidad} {cantidad === 1 ? unidad[0] : unidad[1]}
                 </span>
             </div>
         </button>
@@ -82,63 +83,16 @@ function FilaContacto({ icono, titulo, texto }) {
     );
 }
 
-/* ----------------------- utilidades de búsqueda ----------------------- */
+/* ----------------------- búsqueda ----------------------- */
 
-// Palabras que no aportan a la búsqueda ("cómo", "de", "la"...).
-const PALABRAS_VACIAS = new Set([
-    "a", "al", "algo", "como", "con", "cual", "cuales", "de", "del", "donde", "el", "en", "es", "esta",
-    "hago", "hay", "la", "las", "le", "lo", "los", "me", "mi", "mis", "no", "o", "para", "por", "puedo",
-    "que", "quiero", "se", "si", "su", "sus", "te", "tengo", "un", "una", "y", "yo",
-]);
-
-// Pasa a minúsculas, quita tildes y signos: "¿Contraseña?" -> "contrasena"
-function normalizar(texto = "") {
-    return texto
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[̀-ͯ]/g, "")
-        .replace(/[^a-z0-9ñ\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-}
-
-// Raíz simple para que "agregar", "agrego" y "agregando" coincidan,
-// o "herramientas" con "herramienta".
-function raiz(palabra) {
-    return palabra.length > 5 ? palabra.slice(0, palabra.length - 2) : palabra;
-}
-
-function obtenerTerminos(busqueda) {
-    return normalizar(busqueda)
-        .split(" ")
-        .filter((p) => p.length > 1 && !PALABRAS_VACIAS.has(p))
-        .map(raiz);
-}
-
-// Devuelve un puntaje: más alto si la palabra aparece en la pregunta,
-// luego en las palabras clave y por último en la respuesta. 0 = no coincide.
-function puntuar(p, terminos) {
-    if (terminos.length === 0) return 1;
-
-    const enPregunta = normalizar(p.pregunta);
-    const enClaves = normalizar((p.claves || []).join(" "));
-    const enRespuesta = normalizar(p.respuesta);
-
-    let puntaje = 0;
-    let encontrados = 0;
-
-    terminos.forEach((t) => {
-        let encontrado = false;
-        if (enPregunta.includes(t)) { puntaje += 3; encontrado = true; }
-        if (enClaves.includes(t)) { puntaje += 2; encontrado = true; }
-        if (enRespuesta.includes(t)) { puntaje += 1; encontrado = true; }
-        if (encontrado) encontrados++;
-    });
-
-    // Con una o dos palabras deben coincidir todas; con más, al menos el 60 %.
-    const minimo = terminos.length <= 2 ? terminos.length : Math.ceil(terminos.length * 0.6);
-    return encontrados >= minimo ? puntaje : 0;
-}
+// La pregunta pesa más que sus palabras clave, el tema y la respuesta.
+// El buscador entiende plurales, sinónimos ("clave" = "contraseña") y errores de tipeo.
+const camposDePregunta = (nombreTema) => (p) => [
+    { texto: p.pregunta, peso: 10 },
+    { texto: (p.claves || []).join(" "), peso: 6 },
+    { texto: nombreTema(p.categoria), peso: 3 },
+    { texto: p.respuesta, peso: 1.5 },
+];
 
 /* ---------------------------- contenido ---------------------------- */
 
@@ -487,12 +441,19 @@ const sugerenciasPrivadas = ["Agregar herramienta", "Uso diario", "Medición de 
 
 function Ayuda() {
 
-    const { isAuthenticated, tieneRol } = useAuth();
+    const { isAuthenticated } = useAuth();
     const Layout = isAuthenticated ? AppLayout : PublicLayout;
     const [busqueda, setBusqueda] = useState("");
     const [categoriaActiva, setCategoriaActiva] = useState(null);
     const [abierta, setAbierta] = useState(null);
     const resultadosRef = useRef(null);
+    // El manual tiene su propia página dentro de Ayuda
+    const botonManual = (
+        <Link className="btn-2" to="/help/manual" title="Abrir el manual de usuario">
+            <i className="fa-solid fa-book-open" aria-hidden="true"></i>
+            Manual de usuario
+        </Link>
+    );
 
     const categorias = isAuthenticated ? categoriasPrivadas : categoriasPublicas;
     const sugerencias = isAuthenticated ? sugerenciasPrivadas : sugerenciasPublicas;
@@ -505,24 +466,69 @@ function Ayuda() {
         [isAuthenticated]
     );
 
-    const terminos = useMemo(() => obtenerTerminos(busqueda), [busqueda]);
-    const hayBusqueda = busqueda.trim() !== "";
+    const buscar = useMemo(() => {
+        const nombreTema = (id) => categorias.find((c) => c.id === id)?.nombre ?? "";
+        return crearBuscador(preguntasBase, camposDePregunta(nombreTema));
+    }, [preguntasBase, categorias]);
 
-    const preguntasFiltradas = useMemo(() => {
-        return preguntasBase
-            .filter((p) => !categoriaActiva || p.categoria === categoriaActiva)
-            .map((p) => ({ ...p, puntaje: puntuar(p, terminos) }))
-            .filter((p) => p.puntaje > 0)
-            .sort((a, b) => (hayBusqueda ? b.puntaje - a.puntaje : 0));
-    }, [preguntasBase, categoriaActiva, terminos, hayBusqueda]);
+    // La búsqueda no frena la escritura
+    const consulta = useDeferredValue(busqueda.trim());
+    const hayBusqueda = busqueda.trim() !== "";
+    const hallazgo = useMemo(() => (consulta ? buscar(consulta) : null), [buscar, consulta]);
+
+    // Con búsqueda: ordenadas de la más a la menos relacionada
+    const encontradas = useMemo(
+        () => (hallazgo ? hallazgo.resultados.map((r) => r.doc) : preguntasBase),
+        [hallazgo, preguntasBase]
+    );
+
+    const preguntasFiltradas = useMemo(
+        () => encontradas.filter((p) => !categoriaActiva || p.categoria === categoriaActiva),
+        [encontradas, categoriaActiva]
+    );
 
     // Si la búsqueda no encuentra nada dentro de la categoría, avisamos cuántas hay en las demás
-    const resultadosEnOtrasCategorias = useMemo(() => {
-        if (!categoriaActiva || !hayBusqueda || preguntasFiltradas.length > 0) return 0;
-        return preguntasBase.filter((p) => puntuar(p, terminos) > 0).length;
-    }, [categoriaActiva, hayBusqueda, preguntasFiltradas.length, preguntasBase, terminos]);
+    const resultadosEnOtrasCategorias = categoriaActiva && hayBusqueda && preguntasFiltradas.length === 0
+        ? encontradas.length
+        : 0;
 
-    const contarPorCategoria = (id) => preguntasBase.filter((p) => p.categoria === id).length;
+    // Mientras se busca, cada tema muestra cuántos resultados tiene
+    const contarPorCategoria = (id) => encontradas.filter((p) => p.categoria === id).length;
+
+    // Búsqueda automática: al dejar de escribir se abre sola la respuesta más relacionada, sin presionar Enter
+    const [consultaLista, setConsultaLista] = useState("");
+    useEffect(() => {
+        const espera = setTimeout(() => setConsultaLista(busqueda.trim()), 450);
+        return () => clearTimeout(espera);
+    }, [busqueda]);
+    const primera = preguntasFiltradas[0]?.id;
+    useEffect(() => {
+        if (consultaLista && consulta === consultaLista && primera) setAbierta(primera);
+    }, [consultaLista, consulta, primera]);
+
+    // Enter abre la respuesta más relacionada y baja hasta ella
+    const teclaBuscador = (e) => {
+        if (e.key !== "Enter" || e.target.id !== "q" || preguntasFiltradas.length === 0) return;
+        e.preventDefault();
+        setAbierta(preguntasFiltradas[0].id);
+        resultadosRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
+    // Avisos de la búsqueda: correcciones de tipeo y resultados aproximados
+    const avisoBusqueda = hallazgo && preguntasFiltradas.length > 0 && (hallazgo.correcciones.length > 0 || hallazgo.parcial) && (
+        <p className="help-search-note" role="status">
+            {hallazgo.correcciones.length > 0 && (
+                <>
+                    Buscando como{" "}
+                    {hallazgo.correcciones.map((c, k) => (
+                        <span key={c.original}>{k > 0 && ", "}<strong>{c.corregida}</strong></span>
+                    ))}
+                    {" "}(escribiste {hallazgo.correcciones.map((c) => c.original).join(", ")}).{" "}
+                </>
+            )}
+            {hallazgo.parcial && "Ninguna pregunta tiene todas las palabras; estas son las más parecidas."}
+        </p>
+    );
 
     const alternar = (id) => setAbierta(abierta === id ? null : id);
 
@@ -543,7 +549,6 @@ function Ayuda() {
     };
 
     const nombreCategoriaActiva = categorias.find((c) => c.id === categoriaActiva)?.nombre;
-    const esAdministrador = isAuthenticated && tieneRol("Superadministrador", "Jefe de mina");
 
     /* ================= SIN SESIÓN: misma página pública de siempre ================= */
     if (!isAuthenticated) {
@@ -563,7 +568,7 @@ function Ayuda() {
                 />
                 </section>
 
-                <section className="help-search" aria-label="Buscar en la ayuda">
+                <section className="help-search" aria-label="Buscar en la ayuda" onKeyDown={teclaBuscador}>
                     <Searcher
                     value={busqueda}
                     onChange={(e) => cambiarBusqueda(e.target.value)}
@@ -607,6 +612,7 @@ function Ayuda() {
                                 cantidad={contarPorCategoria(c.id)}
                                 activa={categoriaActiva === c.id}
                                 onClick={() => alternarCategoria(c.id)}
+                                unidad={hayBusqueda ? ["resultado", "resultados"] : undefined}
                             />
                         ))}
                     </div>
@@ -625,6 +631,7 @@ function Ayuda() {
                         </p>
                     )}
 
+                    {avisoBusqueda}
                     <ul className="help-question-list">
                         {preguntasFiltradas.map((p) => (
                             <li
@@ -671,10 +678,7 @@ function Ayuda() {
                         <i className="fa-solid fa-user-plus" aria-hidden="true"></i>
                         Solicitar cuenta
                     </Link>
-                    <Link className="btn-2" to="/manual" title="Ir al manual de usuario">
-                        <i className="fa-solid fa-book-open" aria-hidden="true"></i>
-                        Manual de usuario
-                    </Link>
+                    {botonManual}
                     <Link className="btn-2" to="/about" title="Ir a acerca de">
                         <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
                         Acerca de MANTIA
@@ -696,7 +700,7 @@ function Ayuda() {
                     mostrarHistorial={true}
                 />
             </section>
-            <section className="help-search" aria-label="Buscar en la ayuda">
+            <section className="help-search" aria-label="Buscar en la ayuda" onKeyDown={teclaBuscador}>
                 <Searcher
                 value={busqueda}
                 onChange={(e) => cambiarBusqueda(e.target.value)}
@@ -731,6 +735,7 @@ function Ayuda() {
                 ))}
             </div>
 
+            <aside className="help-lateral">
             <section className="help-categories">
                 <h2>Explora por tema</h2>
                 <div className="help-category-list">
@@ -742,10 +747,12 @@ function Ayuda() {
                             cantidad={contarPorCategoria(c.id)}
                             activa={categoriaActiva === c.id}
                             onClick={() => alternarCategoria(c.id)}
+                                unidad={hayBusqueda ? ["resultado", "resultados"] : undefined}
                         />
                     ))}
                 </div>
             </section>
+            </aside>
 
             <div
                 ref={resultadosRef}
@@ -791,6 +798,7 @@ function Ayuda() {
                     </div>
                 )}
 
+                {avisoBusqueda}
                 <ul className="help-question-list">
                     {preguntasFiltradas.map((p) => (
                         <li
@@ -817,35 +825,6 @@ function Ayuda() {
                 </ul>
             </div>
 
-            <section className="help-manual" id="manual-usuario" aria-labelledby="manual-title">
-                <h2 id="manual-title">Manual de usuario</h2>
-                <p className="help-manual-intro">
-                    El manual muestra solo las secciones de los módulos a los que tu rol tiene acceso, con capturas señaladas paso a paso.
-                </p>
-                <div className="help-manual-list">
-                    <article className="help-manual-card">
-                        <i className="fa-solid fa-book-open" aria-hidden="true"></i>
-                        <h3>Guía rápida de inicio</h3>
-                        <p>Dónde está cada módulo, las notificaciones, tu perfil y la accesibilidad.</p>
-                        <Link className="btn-2 help-manual-link" to="/manual?seccion=3.1">Ver guía</Link>
-                    </article>
-                    <article className="help-manual-card">
-                        <i className="fa-solid fa-book" aria-hidden="true"></i>
-                        <h3>Manual de mi rol</h3>
-                        <p>Todas las funciones disponibles según tu rol y permisos. También puedes descargarlo en PDF.</p>
-                        <Link className="btn-2 help-manual-link" to="/manual">Abrir manual</Link>
-                    </article>
-                    {esAdministrador && (
-                        <article className="help-manual-card">
-                            <i className="fa-solid fa-user-shield" aria-hidden="true"></i>
-                            <h3>Manual de administración</h3>
-                            <p>Solicitudes, usuarios, roles y copias de seguridad. Solo para administradores.</p>
-                            <Link className="btn-2 help-manual-link" to="/manual?seccion=5">Ver administración</Link>
-                        </article>
-                    )}
-                </div>
-            </section>
-
             <section className="help-contact">
                 <h2>¿Necesitas más ayuda?</h2>
                 <div className="date" style={{ boxShadow: "var(--sombra-contenedor)" }}>
@@ -857,10 +836,7 @@ function Ayuda() {
             </section>
 
             <div className="btn-container help-actions">
-                <a className="btn-2" href="#manual-usuario">
-                    <i className="fa-solid fa-book-open" aria-hidden="true"></i>
-                    Ver manuales
-                </a>
+                {botonManual}
                 <Link className="btn-2" to="/about" title="Ir a acerca de">
                     <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
                     Acerca de MANTIA

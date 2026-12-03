@@ -534,12 +534,6 @@ function AppLayout({ children }) {
                                     <span>Ayuda</span>
                                 </NavLink>
                             </li>
-                            <li>
-                                <NavLink to="/manual" title="Ir al manual de usuario">
-                                    <i className="sidebar__icon fa-solid fa-book-open" aria-hidden="true"></i>
-                                    <span>Manual de usuario</span>
-                                </NavLink>
-                            </li>
                         </ul>
                     </li>
                 </ul>

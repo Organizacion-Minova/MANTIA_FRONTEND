@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
+import logoMantia from "../../assets/img/mantia-cm.jpg";
 
 const navLinks = [
   { texto: "Inicio", ruta: "/" },
@@ -16,7 +17,7 @@ function TopbarPublic({ solid = false }) {
   return (
     
     <header className={`mt-header${solid ? " mt-header-solid" : ""}`}>
-      <img src="src/assets/img/mantia-cm.jpg" alt="MANTIA" className="mt-logo-img" />
+      <img src={logoMantia} alt="MANTIA" className="mt-logo-img" />
       <div className="mt-right-nav">
         {/* <nav className="mt-navlinks">
           {navLinks.map((link) => (

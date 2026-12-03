@@ -364,12 +364,12 @@
 .about-grid {
   display: grid;
   box-sizing: border-box;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
   grid-template-areas:
       "bienvenida bienvenida"
-      "motivo valores"
-      "motivo valores"
-      "contacto contacto"
+      "motivo motivo"
+      "valores valores"
+      "contacto tecnologias"
       "botones botones";
   align-content: start;
   gap: 1.25rem;
@@ -391,10 +391,12 @@
 .about-grid-authenticated {
   grid-template-areas:
       "bienvenida bienvenida"
-      "motivo valores"
-      "motivo valores"
+      "motivo motivo"
+      "valores valores"
       "equipo contacto"
+      "equipo tecnologias"
       "botones botones";
+  grid-template-rows: auto auto auto auto 1fr auto;
 }
 
 .about-intro { grid-area: bienvenida; min-width: 0; }
@@ -403,8 +405,8 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 1.75rem;
+  justify-content: flex-start;
+  padding: 1.5rem 1.75rem;
   border: 0.0625rem solid var(--borde-contenedor);
   border-radius: 1.1rem;
   background: var(--contenedor);
@@ -417,13 +419,35 @@
 .about-values {
   grid-area: valores;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem;
   min-width: 0;
 }
 .about-team { grid-area: equipo; min-width: 0; }
-.about-contact { grid-area: contacto; min-width: 0; }
+/* Contacto y botón ocupan solo lo que necesitan, sin estirarse al alto del equipo */
+.about-contact { grid-area: contacto; min-width: 0; align-self: start; }
 .about-actions { grid-area: botones; min-width: 0; }
+.about-tech { grid-area: tecnologias; min-width: 0; align-self: stretch; display: flex; flex-direction: column; }
+.about-funciones {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  flex: 1;
+  align-content: space-evenly;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.about-funciones li { display: flex; align-items: flex-start; gap: 0.75rem; min-width: 0; }
+.about-funciones strong { display: block; color: var(--texto); font-size: 0.92rem; }
+.about-funciones span { display: block; color: var(--texto2); font-size: 0.84rem; line-height: 1.45; }
+@media (max-width: 40rem) {
+  .about-funciones { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 1200px) {
+  .about-values { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 @media (max-width: 991px) {
   .about-grid,
@@ -435,6 +459,7 @@
           "valores"
           "equipo"
           "contacto"
+          "tecnologias"
           "botones";
       gap: 1rem;
   }
@@ -445,6 +470,7 @@
           "motivo"
           "valores"
           "contacto"
+          "tecnologias"
           "botones";
   }
 }
@@ -513,11 +539,34 @@
     "bienvenida bienvenida"
     "busqueda busqueda"
     "sugerencias sugerencias"
-    "categorias resultados"
-    "categorias preguntas"
-    "manual manual"
+    "lateral resultados"
+    "lateral preguntas"
     "contacto contacto"
     "botones botones";
+  grid-template-rows: auto auto auto auto 1fr auto auto;
+}
+
+/* Los temas acompañan la lista mientras se baja: no queda espacio vacío al lado */
+.help-lateral {
+  grid-area: lateral;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-self: start;
+  position: sticky;
+  top: 6rem; /* debajo de la barra superior */
+  max-height: calc(100vh - 7rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  min-width: 0;
+}
+.help-lateral .help-category-list { gap: 0.6rem; }
+.help-lateral .help-category-list .date { padding: 0.7rem 1rem; }
+.help-lateral h2 { margin-bottom: 0.6rem; }
+.help-search-note {
+  margin: 0 0 0.5rem;
+  color: var(--texto2);
+  font-size: 0.88rem;
 }
 
 .help-grid:not(.help-grid-authenticated) {
@@ -527,6 +576,7 @@
     "sugerencias"
     "categorias"
     "preguntas"
+    "manual"
     "contacto"
     "botones";
 }
@@ -558,6 +608,7 @@
   background: var(--hover-principal);
 }
 .help-categories { grid-area: categorias; min-width: 0; }
+.help-grid-authenticated .help-category-list { grid-template-columns: minmax(0, 1fr); gap: 0.75rem; }
 .help-category-list {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
@@ -718,9 +769,15 @@
       "sugerencias"
       "categorias"
       "preguntas"
+      "manual"
       "contacto"
       "botones";
   }
+
+  .help-grid-authenticated .help-category-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); }
+  .help-grid-authenticated { grid-template-rows: none; }
+  .help-lateral { display: contents; }
+  .help-lateral .help-category-list .date { padding: revert-layer; }
 }
 
 @media (max-width: 990px) {

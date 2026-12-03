@@ -47,7 +47,8 @@ const ResetPassword = lazy(() => import('./pages/login/ResetPassword'));
 const Register = lazy(() => import('./pages/login/Register'));
 const AcercaDe = lazy(() => import("./pages/Others/acerca_de"));
 const Ayuda = lazy(() => import("./pages/Others/ayuda"));
-const Manual = lazy(() => import("./pages/Others/manual.jsx"));
+const PaginaManual = lazy(() => import("./pages/Others/manual.jsx"));
+const RedirigirManual = nombrada(() => import("./pages/Others/manual.jsx"), "RedirigirManual");
 const NotFound = lazy(() => import('./pages/Others/not_found.jsx'));
 const TermnsAndConditions = lazy(() => import("./pages/Others/TermnsAndConditions.jsx"));
 const AdministrationPanel = lazy(() => import("./pages/Role/administration panel.jsx"));
@@ -87,7 +88,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="/register" element={<Register />} />
             <Route path='/about' element={<AcercaDe />} />
             <Route path='/help' element={<Ayuda />} />
-            <Route path='/manual' element={<Manual />} />
+            <Route path='/help/manual' element={<PaginaManual />} />
+            <Route path='/manual' element={<RedirigirManual />} />
             <Route path="/terms" element={<TermnsAndConditions />} />
 
             <Route path="/*" element={<RutaPrivada><App /></RutaPrivada>}>
