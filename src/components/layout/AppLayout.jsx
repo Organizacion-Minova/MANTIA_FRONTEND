@@ -2,6 +2,7 @@
 //  que contiene el header, el sidebar, el contenido y el footer
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Boton } from "../../components/common/Button";
+import LoadingScreen from "../../components/LoadingScreen";
 import PerfilEditor from "./PerfilEditor.jsx";
 import { avatarPorDefecto } from "../../utils/avatar";
 import "../../styles/global.css";
@@ -59,6 +60,7 @@ function AppLayout({ children }) {
     const [openAlertas, setOpenAlertas] = useState(false);
     const [openPerfil, setOpenPerfil] = useState(false);
     const [editandoPerfil, setEditandoPerfil] = useState(false);
+    const [cerrandoSesion, setCerrandoSesion] = useState(false);
     const [vistaPerfil, setVistaPerfil] = useState("datos");
     const fotoPerfil = usuario?.photo_url || avatarPorDefecto(`${usuario?.name ?? ""} ${usuario?.last_name ?? ""}`);
     const [formatosMaquinasAbierto, setFormatosMaquinasAbierto] = useState(false);
@@ -72,6 +74,7 @@ function AppLayout({ children }) {
     };
 
     const handleCerrarSesion = async () => {
+        setCerrandoSesion(true);
         setOpenPerfil(false);
         await logout();
         navigate("/login", { replace: true });
@@ -238,6 +241,8 @@ function AppLayout({ children }) {
         }
     };
 
+    if (cerrandoSesion) return <LoadingScreen indeterminado />;
+
     return (
          <NavigationHistoryProvider>
         <div className="app-layout" onClick={() => { setOpenPerfil(false); setOpenAlertas(false); }}>
@@ -318,6 +323,7 @@ function AppLayout({ children }) {
                                 onClick={handleCerrarSesion}
                                 texto="Cerrar sesión"
                                 img={cerrarSesionIcon}
+                                titulo="Cerrar sesión y volver a la página de inicio de sesión"
                             
                             />
                         ) : (

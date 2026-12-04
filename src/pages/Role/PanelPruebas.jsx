@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Boton } from "../../components/common/Button";
 import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { obtenerPruebas, correrPruebas } from "../../api/admin";
 import "../../styles/paneles-admin.css";
@@ -60,7 +61,7 @@ function PanelPruebas() {
         }, {});
     }, [resultado, soloFallas]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonCardElement />;
 
     return (
         <>

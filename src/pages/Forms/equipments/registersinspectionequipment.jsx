@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { BotonLink, BotonAccion, Boton } from "../../../components/common/Button";
 import { PageWelcome, Searcher } from "../../../components/common/welcome";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonsFormatTables from "../../../components/common/skeletons/SkeletonsFormatTables";
 import { usePaginacion, Paginacion } from "../../../components/common/Paginacion";
 import { GetEquipmentInspections } from "../../../api/Equipmentsapi";
 import { formatearFechaCorta } from "../../../components/common/Validations";
@@ -145,7 +145,7 @@ function RegistrosInspeccion() {
             .finally(() => setCargando(false));
     }, [id]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonsFormatTables/>;
     if (error) return <p>No se pudieron cargar los formatos guardados.</p>;
 
     return (

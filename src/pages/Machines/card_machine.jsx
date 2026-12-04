@@ -8,7 +8,7 @@ import { Boton,BotonLink, BotonAccion } from "../../components/common/Button";
 import { GetMachineById } from "../../api/machinesapi";
 import { GetMachineTools, GetConsumableTools, CreateMachineTool, UpdateMachineTool, DeleteMachineTool } from "../../api/machinesapi";
 import api from "../../api/axios";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import imagenPorDefecto from "../../assets/img/Mantia - logo.png";
 import { exportarFichaTecnicaMaquinaExcelUnitario, exportarFichaTecnicaMaquinaPdfUnitario } from "../../api/machinesapi";
 import { rutaForm} from '../../components/common/Formarchine';
@@ -392,7 +392,7 @@ export function CardMachine() {
         }
     };
 
-    if (cargando || maquinaCargadaId !== id) return <LoadingScreen indeterminado />;
+    if (cargando || maquinaCargadaId !== id) return <SkeletonCardElement />;
     if (errorMaquina || !maquina) {
         return (
             <div className="cards-grid">

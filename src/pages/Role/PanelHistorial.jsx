@@ -1,14 +1,13 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Boton } from "../../components/common/Button";
 import { Form, Text, Select, Checkbox, Date as CampoFecha } from "../../components/common/forms";
-import { useToast } from "../../context/ToastContext";
-import LoadingScreen from "../../components/LoadingScreen";
+import { useToast } from "../../context/ToastContext";h
 import { Paginacion } from "../../components/common/Paginacion";
 import { formatRelativeTime } from "../../components/dashboard/formatRelativeTime";
 import { obtenerHistorial, obtenerCambio, revertirCambio } from "../../api/admin";
 import { erroresDelServidor } from "../../utils/validacionesUsuario";
 import "../../styles/paneles-admin.css";
-
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 // Historial de cambios con forma de "ramas" (como el gráfico de GitHub):
 //   - cada USUARIO es una rama (una línea vertical),
 //   - el COLOR de la rama es el de su ROL,
@@ -301,7 +300,7 @@ function PanelHistorial() {
         return { carriles, colores, filas };
     }, [datos]);
 
-    if (cargando && !datos) return <LoadingScreen indeterminado />;
+    if (cargando && !datos) return <SkeletonCardElement />;
     if (error) return <p className="error-texto" role="alert">{error}</p>;
 
     const opciones = datos?.filtros ?? { modulos: [], roles: [], acciones: [] };

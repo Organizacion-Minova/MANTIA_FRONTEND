@@ -5,7 +5,6 @@ import { PageWelcome,Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Time, Select } from '../../components/common/forms';
 import { GetDailyUse, CreateDailyUse, DeleteDailyUse, UpdateDailyUse  } from "../../api/dailyuseapi";
 import { GetMachine } from "../../api/machinesapi";
-import LoadingScreen from "../../components/LoadingScreen";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useSearch } from "../../hooks/useSearch";
 import { useRolesResponsables } from "../../hooks/useRolesResponsables";
@@ -28,6 +27,7 @@ import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
 import verIcono  from "../../assets/icons/ver.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
+import SkeletonsFormatTables from "../../components/common/skeletons/SkeletonsFormatTables";
 
 const obtenerClaveBorrador = (usuarioId) => `mantia_borrador_uso_diario_${usuarioId}`;
 const CAMPOS_BUSQUEDA_MAQUINAS = ["name", "code", "model"];
@@ -495,7 +495,16 @@ export function UsoDiario( titulo='Mantia uso diario'){
         ? maquinas.filter((machine) => String(machine.id) === String(maquinaIdFija))
         : maquinas;
     if (cargando) 
-        return <LoadingScreen indeterminado/>
+        return <SkeletonsFormatTables
+            columns={4}
+            label="Cargando registros de uso diario"
+            header={
+                <PageWelcome
+                    titulo="USO DIARIO"
+                    descripcion="Selecciona una máquina para consultar sus registros de uso diario."
+                />
+            }
+        />;
 
     if (!maquinaIdFija) {
         return (

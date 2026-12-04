@@ -16,6 +16,7 @@ import borrarIcono from "../../assets/icons/borrar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import listaIcon from "../../assets/icons/lista.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 
 const opciones_estado = [
     { valor: "active", etiqueta: "Activo" },
@@ -268,7 +269,16 @@ function CategoriasUbicacion() {
         { valor: "inactive", etiqueta: "Inactivo" }
     ];
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) return <SkeletonTable
+        columns={4}
+        label="Cargando categorias ubicaciones"
+        header={
+            <PageWelcome
+                titulo="CATEGORÍAS UBICACIONES" 
+                descripcion="Este es el formato de las categorías de las ubicaciones."
+            />
+        }
+    />;
     return (
         <div className="list-grid">
             <header className="bienvenida">

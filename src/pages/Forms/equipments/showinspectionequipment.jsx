@@ -2,12 +2,11 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Boton, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
 import FormatoPapel from "./formpaperequipment";
 import { GetInspection } from "../../../api/Equipmentsapi";
 import { formatearFechaCorta } from "../../../components/common/Validations";
 import { exportarInspeccionEquipoExcelUnitario, exportarInspeccionEquipoPdfUnitario } from "../../../api/Equipmentsapi";
-import listaIcon from "../../../assets/icons/lista.svg";
 import excelIcon from "../../../assets/icons/excel.svg";
 import excelIconDark from "../../../assets/icons/excel2.svg";
 import pdfIcon from "../../../assets/icons/pdf.svg";
@@ -29,7 +28,7 @@ export default function VerInspeccion() {
             .finally(() => setCargando(false));
     }, [inspectionId]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonFormats />;
     if (error || !inspeccion) return <p>No se pudo cargar la inspección.</p>;
 
     const equipo = inspeccion.format.equipment;

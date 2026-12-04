@@ -9,6 +9,7 @@ import contrasenaIcono from "../../assets/icons/contrasena.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import editarIcono from "../../assets/icons/editar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import {
     getPendingRequests, approveRequest, rejectRequest
 } from "../../api/auth";
@@ -103,7 +104,10 @@ function PanelSolicitudes({ onCambioConteo }) {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+        columns={7}
+        label="Cargando solicitudes"
+    />;
 
     return (
         <>
@@ -398,7 +402,10 @@ function PanelUsuarios() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+        columns={7}
+        label="Cargando usuarios"
+    />;
 
     return (
         <>
@@ -748,7 +755,10 @@ function PanelRoles() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+        columns={7}
+        label="Cargando roles"
+    />;
 
     return (
         <>

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
 import {PageWelcome,Searcher} from "../../components/common/welcome";
 import { Form, Text, Textarea, Dropzone, Select, Date } from '../../components/common/forms';
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { GetCategoryMachine ,GetMachine, CreateMachine, UpdateMachine, DeleteMachine } from "../../api/machinesapi";
 import { obtenerUbicaciones } from "../../api/location";
 import { usePaginacion,Paginacion } from "../../components/common/Paginacion";
@@ -666,7 +666,21 @@ function Maquinas(){
         setMaquinaEditar(maquina);
         setMostrarFormulario(true);
     }
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="MÁQUINAS"
+                        descripcion="Este es el formato de las máquinas."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={8}
+                label="Cargando máquinas"
+            />
+        );
+    }
     return(
         <div className="list-grid">
             <header className="bienvenida">

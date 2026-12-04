@@ -4,7 +4,7 @@ import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Select } from "../../components/common/forms";
 import { obtenerUbicaciones, guardarUbicacion, actualizarUbicacion, eliminarUbicacion } from "../../api/location";
 import { useSearch } from "../../hooks/useSearch";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { validarGroserias } from "../../components/common/Validations";
 import { useToast } from "../../context/ToastContext";
@@ -325,7 +325,21 @@ function Ubicaciones() {
         { valor: "inactive", etiqueta: "Inactivo" }
     ];
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="UBICACIONES"
+                        descripcion="Este es el formato de las ubicaciones."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={5}
+                label="Cargando ubicaciones"
+            />
+        );
+    }
     return (
         <div className="list-grid">
             <header className="bienvenida">
