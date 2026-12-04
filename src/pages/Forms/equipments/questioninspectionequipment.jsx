@@ -1,9 +1,9 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { Boton, BotonAccion, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
 import { Text, Select, Checkbox, Date  } from "../../../components/common/forms";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
 import { GetEquipmentInspectionFormat, CreateInspectionFormat, UpdateInspectionFormat } from "../../../api/Equipmentsapi";
 import { capitalizarPrimeraLetra, sinCaracteresEspeciales, validarGroserias } from "../../../components/common/Validations";
 import { useToast } from "../../../context/ToastContext";
@@ -84,7 +84,11 @@ const nuevaSeccion = () => ({
 export default function ConstructorFormato({ editar = false }) {
     const { id } = useParams();
     const navigate = useNavigate();
-    const [equipment, setEquipment] = useState(null);
+    const location = useLocation();
+    const datosIniciales = location.state?.equipmentId === String(id)
+        ? location.state.inspectionFormatData
+        : null;
+    const [equipment, setEquipment] = useState(datosIniciales?.equipment ?? null);
     const [errorCarga, setErrorCarga] = useState(false);
     const [code, setCode] = useState("");
     const [version, setVersion] = useState("");
@@ -98,6 +102,22 @@ export default function ConstructorFormato({ editar = false }) {
     const { advertencia, peligro } = useToast();
 
     useEffect(() => {
+        if (datosIniciales) {
+            if (!editar && datosIniciales.format) {
+                navigate(`/equipment/cardequipment/${id}/inspection/complete`, {
+                    replace: true,
+                    state: location.state,
+                });
+            }
+            if (editar && !datosIniciales.format) {
+                navigate(`/equipment/cardequipment/${id}/inspection/questions`, {
+                    replace: true,
+                    state: location.state,
+                });
+            }
+            return;
+        }
+
         GetEquipmentInspectionFormat(id)
             .then((datos) => {
                 const f = datos.format;
@@ -146,7 +166,7 @@ export default function ConstructorFormato({ editar = false }) {
                 peligro(mensajeDeError(error, "No se pudo cargar el formato de inspección."), "No se pudo cargar");
                 setErrorCarga(true);
             });
-    }, [id, editar, navigate, peligro]);
+    }, [id, editar, navigate, peligro, datosIniciales, location.state]);
 
     const actualizarSeccion = (seccionId, campo, valor) =>
         setSecciones((prev) => prev.map((s) => (s.id === seccionId ? { ...s, [campo]: valor } : s)));
@@ -313,7 +333,7 @@ export default function ConstructorFormato({ editar = false }) {
             </div>
         );
     }
-    if (!equipment) return <LoadingScreen indeterminado />;
+    if (!equipment) return <SkeletonFormats label="Cargando formato parametrizable del equipo" />;
 
     return (
         <div className="equipment-format-grid">

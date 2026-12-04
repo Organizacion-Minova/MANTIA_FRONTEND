@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useSearch } from "../../hooks/useSearch";
 import { GetInspectionOverviewEquipment } from "../../api/Equipmentsapi";
@@ -44,7 +44,21 @@ export default function InspeccionesEquipos() {
         setPaginaActual(1);
     }, [busqueda, estado, setPaginaActual]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="INSPECCIÓNES DE EQUIPOS"
+                        descripcion="Entra a un equipo para llenar su formato o, si aún no lo tiene, armarlo."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={4}
+                label="Cargando formatos de equipos"
+            />
+        );
+    }
     if (error) return <p>No se pudieron cargar los equipos.</p>;
 
     return (

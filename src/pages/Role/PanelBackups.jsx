@@ -10,6 +10,7 @@ import {
 } from "../../api/admin";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { erroresDelServidor } from "../../utils/validacionesUsuario";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 
 const ACCIONES = {
     generar: {
@@ -132,7 +133,10 @@ function PanelBackups() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+        columns={7}
+        label="Cargando copias de seguridad"
+    />;
 
     if (error) return <p className="error-texto" role="alert">{error}</p>;
 

@@ -46,7 +46,10 @@ export default function DonutChart({ segments, label, children }) {
       },
       options: {
         cutout: "70%",
-        animation: false,
+        animation: {
+          duration: 900,
+          easing: "easeOutQuart",
+        },
         events: [],
         plugins: {
           legend: { display: false },

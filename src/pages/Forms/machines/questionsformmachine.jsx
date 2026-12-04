@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { Boton, BotonAccion, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
 import { Text } from "../../../components/common/forms";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
 import { GetMachineFormat, CreateMachineFormat, UpdateMachineFormat } from "../../../api/machinesapi";
 import { TIPOS, rutaForm, rutaMaquina, letraSeccion, numerarPreguntas } from "../../../components/common/Formarchine";
 import {
@@ -240,7 +240,7 @@ export default function ConstructorFormatoMaquina({ editar = false }) {
         );
     }
 
-    if (!maquina) return <LoadingScreen indeterminado />;
+    if (!maquina) return <SkeletonFormats label="Cargando formato parametrizable de máquina" />;
 
     if (!categoria) {
         return (

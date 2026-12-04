@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { BotonLink, BotonAccion, Boton } from "../../../components/common/Button";
 import { PageWelcome, Searcher } from "../../../components/common/welcome";
 import { useSearch } from "../../../hooks/useSearch";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonTable from "../../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion } from "../../../components/common/Paginacion";
 import { GetMachineRecords } from "../../../api/machinesapi";
 import { TIPOS, rutaForm, rutaMaquina } from "../../../components/common/Formarchine";
@@ -162,7 +162,8 @@ function RegistrosMaquina() {
     }, [busqueda, rangoFecha, setPaginaActual]);
 
     if (!tipo) return <p>Tipo de formato no válido.</p>;
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+    columns={3} />;
     if (error) return <p>No se pudieron cargar los formatos guardados.</p>;
 
     return (

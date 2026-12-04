@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useSearch } from "../../hooks/useSearch";
 import { GetInspectionOverviewMachines } from "../../api/machinesapi";
@@ -45,7 +45,21 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
         setPaginaActual(1);
     }, [busqueda, estado, setPaginaActual]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo={`${tipo.titulo.toUpperCase()} DE MÁQUINAS`}
+                        descripcion="Entra a una máquina para llenar el formato o, si su categoría aún no tiene formato, armarlo."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={4}
+                label={`Cargando formatos de ${tipo.titulo.toLowerCase()} de máquinas`}
+            />
+        );
+    }
     if (error) return <p>No se pudieron cargar las máquinas.</p>;
 
     return (

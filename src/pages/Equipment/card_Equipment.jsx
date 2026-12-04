@@ -5,7 +5,7 @@ import { PageWelcome } from "../../components/common/welcome";
 import { Boton, BotonLink } from "../../components/common/Button";
 import { GetEquipmentById } from "../../api/Equipmentsapi";
 import api from "../../api/axios";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import imagenPorDefecto from "../../assets/img/Mantia - logo.png";
 import inspeccionIcon from "../../assets/icons/inspeccion.svg"
 import excelIcon from "../../assets/icons/excel.svg"
@@ -44,7 +44,7 @@ export function CardEquipment() {
             .finally(() => setCargando(false));
     }, [id]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonCardElement />;
 
     // Por ejemplo, una alerta que lleva a un equipo que ya se eliminó
     if (error || !equipo) {

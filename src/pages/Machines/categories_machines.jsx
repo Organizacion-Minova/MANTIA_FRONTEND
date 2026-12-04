@@ -16,6 +16,7 @@ import borrarIcono from "../../assets/icons/borrar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import listaIcon from "../../assets/icons/lista.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 
 const obtenerClaveBorrador = (usuarioId) => `mantia_borrador_categorias_maquinas_${usuarioId}`;
 
@@ -226,7 +227,16 @@ function CategoriasMaquinas(){
         cargarCategorias();
     }, []);
 
-    if (cargando) return <LoadingScreen indeterminado/>;
+    if (cargando) return <SkeletonTable
+        header={
+            <PageWelcome
+                titulo="CATEGORÍAS DE MÁQUINAS"
+                descripcion="Este es el formato de las categorías de las máquinas."
+            />
+        }
+        columns={4}
+        label="Cargando categorias máquinas"
+    />;
 
     const handleEliminar = async (id) => {
         const confirmar = await pedirConfirmacion({

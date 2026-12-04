@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Boton, BotonLink } from "../../components/common/Button";
 import { Select, Text } from '../../components/common/forms';
 import { PageWelcome } from "../../components/common/welcome";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import { obtenerMedicionesGases } from "../../api/gasMeasurement";
 import { obtenerUbicaciones } from "../../api/location";
 import {
@@ -75,7 +75,7 @@ function CompararGases() {
     const [ultimo, penultimo] = registros;
     const comparados = [...registros].reverse(); 
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) return <SkeletonCardElement variant="comparison" />;
     return (
         <div className="cards-grid">
             <PageWelcome
