@@ -326,11 +326,6 @@ function Formulario({onCancel,onGuardado, herramientaEditar, usuarioId}){
                     />
             </div>
 
-            {Object.values(errores).flat().map((error, index) => (
-                <p key={`${index}-${error}`} className="error-texto" role="alert">
-                    {error}
-                </p>
-            ))}
 
         </Form>
     )
@@ -392,7 +387,7 @@ function ToolsConsumables(){
         setFiltroEspecial("location_id", "");
         setPaginaActual(1);
     };
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(herramientasFiltradas, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(herramientasFiltradas, 10);
 
     useEffect(() => {
         setPaginaActual(1);
@@ -460,10 +455,13 @@ function ToolsConsumables(){
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por codigo, nombre, categoria o ubicacion"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Ubicación"
                                 id="filtro-ubicacion"
                                 name="filtro-ubicacion"
                                 value={filtrosEspeciales.location_id || ""}
@@ -477,6 +475,7 @@ function ToolsConsumables(){
                                 ]}
                             />
                             <Select
+                                label="Categoría"
                                 id="filtro-categoria"
                                 name="filtro-categoría"
                                 value={filtrosEspeciales.category_id || ""}
@@ -585,6 +584,7 @@ function ToolsConsumables(){
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={herramientasFiltradas.length}
                 />
             </div>
             {mostrarFormulario && (

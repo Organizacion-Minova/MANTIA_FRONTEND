@@ -58,7 +58,7 @@ function PanelSolicitudes({ onCambioConteo }) {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
 
-    const {datosPagina, paginaActual, totalPaginas, setPaginaActual} = usePaginacion(solicitudes, 7);
+    const {datosPagina, paginaActual, totalPaginas, setPaginaActual} = usePaginacion(solicitudes, 10);
 
     const cargar = useCallback(async () => {
         setCargando(true);
@@ -156,6 +156,7 @@ function PanelSolicitudes({ onCambioConteo }) {
                         paginaActual={paginaActual}
                         totalPaginas={totalPaginas}
                         setPaginaActual={setPaginaActual}
+                        totalDatos={solicitudes.length}
                     />
                 </div>
             </div>
@@ -342,7 +343,7 @@ function PanelUsuarios() {
     const { usuario: usuarioActual, tieneRol } = useAuth();
     const esSuperadmin = tieneRol(SUPERADMIN);
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(usuarios, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(usuarios, 10);
 
     const cargar = useCallback(async () => {
         setCargando(true);
@@ -484,6 +485,7 @@ function PanelUsuarios() {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={usuarios.length}
                 />
             </div>
             {usuarioPassword && (
@@ -702,7 +704,7 @@ function PanelRoles() {
     const [rolAEditar, setRolAEditar] = useState(null);
     const pedirConfirmacion = useConfirm();
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(roles, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(roles, 10);
 
     const cargar = useCallback(async () => {
         setCargando(true);
@@ -819,6 +821,7 @@ function PanelRoles() {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={roles.length}
                 />
             </div>
             {mostrarFormulario && (
@@ -866,8 +869,8 @@ function AdministrationPanel() {
                 <PageWelcome
                     titulo="Panel de administración"
                     descripcion={esSuperadmin
-                        ? "Acceso completo: solicitudes, usuarios, roles, historial de cambios con reversión, backups y pruebas automatizadas."
-                        : "Gestiona solicitudes de cuenta, usuarios, roles, historial de cambios y backups del sistema."}
+                        ? "Acceso completo: solicitudes, usuarios, roles, historial de cambios con reversión, copias de seguridad y pruebas automatizadas."
+                        : "Gestiona solicitudes de cuenta, usuarios, roles, historial de cambios y copias de seguridad del sistema."}
                     mostrarHistorial={true}
                 />
             </header>

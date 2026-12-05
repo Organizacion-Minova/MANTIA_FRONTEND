@@ -142,7 +142,7 @@ function RegistrosMaquina() {
         setPaginaActual(1);
     };
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(itemsFiltrados, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(itemsFiltrados, 10);
 
     useEffect(() => {
         GetMachineRecords(id, kind)
@@ -176,6 +176,8 @@ function RegistrosMaquina() {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={setRangoFecha}
                     placeholder="Buscar por código, fecha o inspector"
@@ -286,6 +288,7 @@ function RegistrosMaquina() {
                     paginaActual={paginaActual} 
                     totalPaginas={totalPaginas} 
                     setPaginaActual={setPaginaActual} 
+                    totalDatos={itemsFiltrados.length}
                 />
             </div>
         </div>

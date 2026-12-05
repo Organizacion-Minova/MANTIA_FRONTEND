@@ -626,7 +626,7 @@ function Maquinas(){
                 ])
         ).values()
     );
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(maquinasFiltrados, 7  );
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(maquinasFiltrados, 10);
     const cargarMaquinas = () =>{
         setCargando(true);
         GetMachine()
@@ -678,10 +678,13 @@ function Maquinas(){
                 <Searcher
                     value={busqueda}
                     onChange={(e)=>setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por código, nombre, responsable, modelo, marca, categoría o ubicación"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Categoría"
                                 id="filtro-categoria"
                                 name="filtro-categoria"
                                 value={filtrosEspeciales.machine_category_id || ""}
@@ -692,6 +695,7 @@ function Maquinas(){
                                 ]}
                             />
                             <Select
+                                label="Ubicación"
                                 id="filtro-ubicacion"
                                 name="filtro-ubicacion"
                                 value={filtrosEspeciales.location_id || ""}
@@ -788,6 +792,7 @@ function Maquinas(){
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={maquinasFiltrados.length}
                 />
             </div>
             {mostrarFormulario && (

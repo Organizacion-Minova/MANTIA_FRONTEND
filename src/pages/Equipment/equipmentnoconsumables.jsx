@@ -629,7 +629,7 @@ function EquiposNoConsumibles(){
                 ])
         ).values()
     );
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(equiposFiltrados, 7  );
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(equiposFiltrados, 10);
     const cargarEquipos = () => {
         setCargando(true);
         GetEquipments()
@@ -683,10 +683,13 @@ function EquiposNoConsumibles(){
                 <Searcher
                     value={busqueda}
                     onChange={(e)=>setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por nombre, código, descripción, responsable, modelo, ubicación o marca"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Ubicación"
                                 id="filtro-ubicacion"
                                 name="filtro-ubicacion"
                                 value={filtrosEspeciales.location_id || ""}
@@ -778,6 +781,7 @@ function EquiposNoConsumibles(){
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={equiposFiltrados.length}
                 />
             </div>
             

@@ -128,7 +128,7 @@ function Gases() {
         setPaginaActual(1);
     };
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(medicionesFiltradas, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(medicionesFiltradas, 10);
     useEffect(() => {
         setPaginaActual(1);
     }, [busqueda, rangoFecha, setPaginaActual]);
@@ -183,6 +183,8 @@ function Gases() {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={setRangoFecha}
                     placeholder="Buscar por código, fecha, hora"
@@ -289,6 +291,7 @@ function Gases() {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={medicionesFiltradas.length}
                 />
             </div>
         </div>
