@@ -211,7 +211,7 @@ function CategoriasMaquinas(){
         setPaginaActual(1);
     };
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(categoriasFiltradas, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(categoriasFiltradas, 10);
 
     useEffect(() => {
         setPaginaActual(1);
@@ -271,10 +271,13 @@ function CategoriasMaquinas(){
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por nombre o descripción"
                     filtrosAdicionales={
                         <>
                         <Select
+                            label="Estado"
                             id="filtro-estado-consumibles"
                             name="filtro-estado-consumibles"
                             value={filtrosEspeciales.status || ""}
@@ -365,6 +368,7 @@ function CategoriasMaquinas(){
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={categoriasFiltradas.length}
                 />
             </div>
             {mostrarFormulario && (

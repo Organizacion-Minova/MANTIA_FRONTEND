@@ -165,7 +165,7 @@ function Alertas() {
         setPaginaActual(1);
     };
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(alertasFiltradas, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(alertasFiltradas, 10);
     useEffect(() => {
         setPaginaActual(1);
     }, [busqueda, rangoFecha, filtrosEspeciales, setPaginaActual]);
@@ -242,24 +242,29 @@ function Alertas() {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={setRangoFecha}
                     placeholder="Buscar por categoría, nivel o mensaje"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Nivel"
                                 id="filtro-nivel" name="filtro-nivel"
                                 value={filtrosEspeciales.tipo || ""}
                                 onChange={(e) => setFiltroEspecial("tipo", e.target.value)}
                                 opciones={[{ valor: "", etiqueta: "Todos los niveles" }, ...NIVELES.map(({ valor, etiqueta }) => ({ valor, etiqueta }))]}
                             />
                             <Select
+                                label="Categoría"
                                 id="filtro-categoria" name="filtro-categoria"
                                 value={filtrosEspeciales.categoria || ""}
                                 onChange={(e) => setFiltroEspecial("categoria", e.target.value)}
                                 opciones={[{ valor: "", etiqueta: "Todas las categorías" }, ...categoriasUnicas]}
                             />
                             <Select
+                                label="Estado"
                                 id="filtro-estado" name="filtro-estado"
                                 value={filtrosEspeciales.estado || ""}
                                 onChange={(e) => setFiltroEspecial("estado", e.target.value)}
@@ -376,7 +381,9 @@ function Alertas() {
                         onSuccess={() => setShowRangoModal(null)} 
                     />
                 )}
-                <Paginacion paginaActual={paginaActual} totalPaginas={totalPaginas} setPaginaActual={setPaginaActual} />
+                <Paginacion paginaActual={paginaActual} totalPaginas={totalPaginas} setPaginaActual={setPaginaActual}
+                    totalDatos={alertasFiltradas.length}
+                />
             </div>
         </div>
     );

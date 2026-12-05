@@ -247,7 +247,7 @@ function Ubicaciones() {
         setPaginaActual(1);
     };
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(ubicacionesFiltradas, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(ubicacionesFiltradas, 10);
     useEffect(() => {
         setPaginaActual(1);
     }, [busqueda, filtrosEspeciales, setPaginaActual]);
@@ -351,10 +351,13 @@ function Ubicaciones() {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por nombre, descripción, categoria o estado"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Categoría"
                                 id="filtroCategoria"
                                 name="filtroCategoria"
                                 value={filtrosEspeciales.location_category_id || ""}
@@ -362,6 +365,7 @@ function Ubicaciones() {
                                 opciones={opcionesCategorias}
                             />
                             <Select
+                                label="Estado"
                                 id="filtroEstado"
                                 name="filtroEstado"
                                 value={filtrosEspeciales.status || ""}
@@ -460,6 +464,7 @@ function Ubicaciones() {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={ubicacionesFiltradas.length}
                 />
             </div>
             {mostrarFormulario && (

@@ -534,12 +534,14 @@ export function CardMachine() {
                             </tbody>
                         </table>
                         <br />
-                        <div className=" btn-container-page">
+                        <div className="btn-container-page">
+                            <div className="btn-container"></div>
                             <Paginacion
                                 paginaActual={paginaActual}
                                 totalPaginas={totalPaginas}
                                 setPaginaActual={setPaginaActual}
-                            />
+                                totalDatos={items.length}
+                                                            />
 
                         </div>
                         
