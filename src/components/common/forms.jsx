@@ -6,7 +6,7 @@ import '../../styles/Form/form.css';
 import BorrarIcono from '../../assets/icons/borrar.svg';
 
 // Base del formulario
-export function Form({ titulo, descripcion, onSubmit, onCancel, onDiscard, children, textoBoton = "Guardar",textoBotonDescartar = "Descartar borrador", iconoBoton = "fa-solid fa-floppy-disk", tituloBoton = "Guardar", noValidate = false, overlayClassName = "" }) {
+export function Form({ titulo, descripcion, onSubmit, onCancel, onDiscard, children, textoBoton = "Guardar", textoBotonCargando = "Guardando...", textoBotonDescartar = "Descartar borrador", iconoBoton = "fa-solid fa-floppy-disk", tituloBoton = "Guardar", noValidate = false, overlayClassName = "" }) {
     // Evita que varios clics en "Guardar" manden la misma petición varias veces:
     // mientras el guardado anterior no termina, los demás envíos se ignoran.
     // Se usa un ref porque el estado no alcanza a cambiar entre dos clics muy seguidos.
@@ -71,9 +71,10 @@ export function Form({ titulo, descripcion, onSubmit, onCancel, onDiscard, child
                     <Boton
                         clase="btn-azul"
                         icono={iconoBoton}
-                        texto={enviando ? "Guardando..." : textoBoton}
+                        texto={enviando ? textoBotonCargando : textoBoton}
                         titulo={tituloBoton}
                         disabled={enviando}
+                        loading={enviando}
                     />
                 </div>
             </form>

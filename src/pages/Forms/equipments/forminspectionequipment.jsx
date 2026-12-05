@@ -432,6 +432,7 @@ export default function FormatoInspeccion({
                         texto={enviando ? "Guardando..." : "Guardar inspección"}
                         onClick={guardar}
                         titulo="Guardar inspección"
+                        loading={enviando}
                     />
                 </div>
             )}

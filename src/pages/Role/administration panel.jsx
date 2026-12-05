@@ -4,7 +4,6 @@ import { Boton, BotonAccion } from "../../components/common/Button";
 import { Form, Text, Select } from "../../components/common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import LoadingScreen from "../../components/LoadingScreen";
 import contrasenaIcono from "../../assets/icons/contrasena.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import editarIcono from "../../assets/icons/editar.svg";
@@ -31,6 +30,7 @@ import {
 import { tieneGroserias } from "../../components/common/Validations";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { usePaginacion,Paginacion } from "../../components/common/Paginacion";
+import SkeletonForm from "../../components/common/skeletons/SkeletonForm";
 
 const SUPERADMIN = "Superadministrador";
 const JEFE = "Jefe de mina";
@@ -201,6 +201,7 @@ function FormularioPassword({ usuario, onCancel }) {
             onCancel={onCancel}
             onSubmit={handleSubmit}
             textoBoton="Actualizar"
+            textoBotonCargando="Actualizando..."
             iconoBoton="fa-solid fa-key"
             noValidate
         >
@@ -285,6 +286,7 @@ function FormularioUsuario({ roles, onCancel, onSuccess }) {
             onCancel={onCancel}
             onSubmit={handleSubmit}
             textoBoton="Crear usuario"
+            textoBotonCargando="Creando..."
             iconoBoton="fa-solid fa-user-plus"
             noValidate
         >
@@ -543,6 +545,15 @@ function FormularioRol({ rolEditar, onCancel, onSuccess }) {
         return () => { activo = false; };
     }, []);
 
+    if (!esEdicion && cargandoPermisos) {
+        return (
+            <SkeletonForm
+                onCancel={onCancel}
+                label="Cargando permisos para crear un rol"
+            />
+        );
+    }
+
     const togglePermiso = (nombrePermiso) => {
         setPermisosSeleccionados((prev) =>
             prev.includes(nombrePermiso) ? prev.filter((p) => p !== nombrePermiso) : [...prev, nombrePermiso]
@@ -617,6 +628,7 @@ function FormularioRol({ rolEditar, onCancel, onSuccess }) {
             onCancel={onCancel}
             onSubmit={handleSubmit}
             textoBoton={cargando ? "Guardando..." : esEdicion ? "Actualizar" : "Crear"}
+            textoBotonCargando={esEdicion ? "Guardando..." : "Creando..."}
             noValidate
         >
             <div className="col-span-6">

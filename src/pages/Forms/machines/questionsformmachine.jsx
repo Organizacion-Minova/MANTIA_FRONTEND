@@ -411,6 +411,7 @@ export default function ConstructorFormatoMaquina({ editar = false }) {
                     texto={enviando ? "Guardando..." : editar ? "Guardar cambios" : "Guardar formato"}
                     onClick={handleGuardar} 
                     titulo="Guardar los cambios realizados"
+                    loading={enviando}
                 />
                 <div className="footer-btns">
                     <BotonLink 
