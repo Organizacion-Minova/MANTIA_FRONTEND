@@ -8,6 +8,7 @@ import { useSearch } from "../../hooks/useSearch";
 import { GetInspectionOverviewMachines } from "../../api/machinesapi";
 import { TIPOS, rutaForm } from "../../components/common/Formarchine";
 import verIcono  from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 
 export default function InspeccionesMaquinas({ kind = "inspection" }) {
@@ -124,8 +125,10 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
                                         {m.category ? (
                                             <BotonLink
                                                 link={rutaForm(m.id, kind, "/complete")}
-                                                clase="btn-azul"
+                                                clase="btn-editar"
+                                                imgDark={verIconoDark}
                                                 img={verIcono}
+                                                texto={m.has_format ? "Llenar formato" : "Armar formato"}
                                                 titulo={m.has_format ? "Llenar formato" : "Armar formato"}
                                             />
                                         ) : (

@@ -11,6 +11,7 @@ import { Form, Date as InputDate } from "../../components/common/forms";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import excelIcon from "../../assets/icons/excel.svg";
 import excelIconDark from "../../assets/icons/excel2.svg";
@@ -238,8 +239,10 @@ function Gases() {
                                         <div className="btn-container__acciones">
                                             <BotonLink
                                                 link={`/gases/gas_format/${m.id}`}
-                                                clase="btn-azul"
+                                                clase="btn-editar"
+                                                imgDark={verIconoDark}
                                                 img={verIcono}
+                                                texto="Ver medición"
                                                 titulo="Ver registro"
                                             />
                                         </div>

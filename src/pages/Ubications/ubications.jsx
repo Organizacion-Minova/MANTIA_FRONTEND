@@ -17,6 +17,7 @@ import agregarIcon from "../../assets/icons/agregar.svg";
 import listaIcon from "../../assets/icons/lista.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 
 
 const opciones_estado = [
@@ -408,7 +409,8 @@ function Ubicaciones() {
                                         <div className="btn-container__acciones">
                                             <BotonLink
                                                 link={`/ubications/cardubication/${ubi.id}` }
-                                                clase="btn-azul"
+                                                clase="btn-editar"
+                                                imgDark={verIconoDark}
                                                 img={verIcono}
                                                 titulo="Ver lo que hay en esta ubicación"
                                             />

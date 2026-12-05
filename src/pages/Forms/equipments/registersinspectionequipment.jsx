@@ -8,6 +8,7 @@ import { GetEquipmentInspections } from "../../../api/Equipmentsapi";
 import { formatearFechaCorta } from "../../../components/common/Validations";
 import { useSearch } from "../../../hooks/useSearch";
 import verIcono from "../../../assets/icons/ver.svg";
+import verIconoDark from "../../../assets/icons/ver2.svg";
 import agregarIcon from "../../../assets/icons/agregar.svg";
 import izquierdaIcon from "../../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../../assets/icons/flecha-izquierda2.svg";
@@ -197,7 +198,8 @@ function RegistrosInspeccion() {
                                     <td>
                                         <BotonLink
                                             link={`/equipment/cardequipment/${id}/inspection/records/${r.id}`}
-                                            clase="btn-azul"
+                                            clase="btn-editar"
+                                            imgDark={verIconoDark}
                                             img={verIcono}
                                             titulo="Ver inspección"
                                         />

@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { Boton } from "../../components/common/Button";
+import { Boton, BotonAccion } from "../../components/common/Button";
 import { Form, Text, Checkbox } from "../../components/common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-
+import borrarIcono from "../../assets/icons/borrar.svg";
 import {
     obtenerBackups, crearPrimerBackup, crearBackup,
     descargarBackup, eliminarBackup, restaurarBackup,
@@ -216,17 +216,17 @@ function PanelBackups() {
                                 <td>
                                     <div className="btn-container">
                                         <Boton
-                                            clase="btn-azul" icono="fa-solid fa-download" titulo="Descargar copia de seguridad"
+                                            clase="btn-editar" icono="fa-solid fa-download" titulo="Descargar copia de seguridad"
                                             onClick={(e) => { e.preventDefault(); abrirAccion("descargar", b.archivo); }}
                                         />
                                         {b.hash && (
                                             <Boton
-                                                clase="btn-azul" icono="fa-solid fa-rotate-left" titulo="Restaurar copia de seguridad"
+                                                clase="btn-editar" icono="fa-solid fa-rotate-left" titulo="Restaurar copia de seguridad"
                                                 onClick={(e) => { e.preventDefault(); abrirAccion("restaurar", b.archivo); }}
                                             />
                                         )}
-                                        <Boton
-                                            clase="btn-2" icono="fa-solid fa-trash" titulo="Eliminar copia de seguridad"
+                                        <BotonAccion
+                                            clase="btn-borrar" icono={borrarIcono} titulo="Eliminar copia de seguridad"
                                             onClick={(e) => { e.preventDefault(); abrirAccion("eliminar", b.archivo); }}
                                         />
                                     </div>

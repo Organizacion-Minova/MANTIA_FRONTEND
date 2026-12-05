@@ -7,6 +7,7 @@ import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useSearch } from "../../hooks/useSearch";
 import { GetInspectionOverviewEquipment } from "../../api/Equipmentsapi";
 import verIcono  from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 
 export default function InspeccionesEquipos() {
@@ -122,8 +123,10 @@ export default function InspeccionesEquipos() {
                                     <td>
                                         <BotonLink
                                             link={`/equipment/cardequipment/${e.id}/inspection`}
-                                            clase="btn-azul"
+                                            clase="btn-editar"
+                                            imgDark={verIconoDark}
                                             img={verIcono}
+                                            texto={e.has_format ? "Llenar formato" : "Armar formato"}
                                             titulo={e.has_format ? "Llenar formato" : "Armar formato"}
                                         />
                                     </td>

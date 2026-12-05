@@ -15,6 +15,7 @@ import {
     exportarInventarioUbicacionPdf,
 } from "../../api/location";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import izquierdaIcon from"../../assets/icons/flecha-izquierda.svg"
 import izquierdaIcon2 from"../../assets/icons/flecha-izquierda2.svg"
 import excelIcon from "../../assets/icons/excel.svg"
@@ -218,7 +219,8 @@ const botonVer = (link, titulo) => (
     <div className="btn-container__acciones">
         <BotonLink
             link={link}
-            clase="btn-azul"
+            clase="btn-editar"
+            imgDark={verIconoDark}
             img={verIcono}
             titulo={titulo}
         />

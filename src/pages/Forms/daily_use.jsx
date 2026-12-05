@@ -26,6 +26,7 @@ import pdfIconDark from "../../assets/icons/pdf2.svg";
 import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
 import verIcono  from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 import SkeletonsFormatTables from "../../components/common/skeletons/SkeletonsFormatTables";
 
@@ -572,8 +573,10 @@ export function UsoDiario( titulo='Mantia uso diario'){
                                         <td>
                                             <BotonLink
                                                 link={`/machines/cardMachine/${machine.id}/dailyuse`}
-                                                clase="btn-azul"
+                                                clase="btn-editar"
+                                                imgDark={verIconoDark}
                                                 img={verIcono}
+                                                texto={'Ver registros'}
                                                 titulo={`Ver registros de uso diario de ${machine.name}`}
                                                 state={{ desdeListadoUsoDiario: true }}
                                             />

@@ -16,13 +16,15 @@ import {
 } from "../../api/notificaciones";
 import { mapearNotificacionBackend, rutaDeAlerta } from "../../utils/notificaciones";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 import excelIcon from "../../assets/icons/excel.svg"
 import pdfIcon from "../../assets/icons/pdf.svg"
 import excelIcon2 from "../../assets/icons/excel2.svg"
 import pdfIcon2 from "../../assets/icons/pdf2.svg"
 import marcarComoLeidaIconDark from "../../assets/icons/marcarcomoleidas.svg"
-import completarIcon from "../../assets/icons/confirmado2.svg"
+import completarIcon from "../../assets/icons/confirmado.svg"
+import completarIconDark from "../../assets/icons/confirmado3.svg"
 
 const NIVELES = [
     { valor: "danger", etiqueta: "Grave", clase: "badge-grave" },
@@ -309,7 +311,8 @@ function Alertas() {
                                                     <span onClick={() => { if (!n.leida) handleMarcarLeida(n.id); }}>
                                                         <BotonLink
                                                             link={ruta}
-                                                            clase="btn-azul"
+                                                            clase="btn-editar"
+                                                            imgDark={verIconoDark}
                                                             img={verIcono}
                                                             titulo="Ir a la pantalla de esta alerta"
                                                         />
@@ -319,6 +322,7 @@ function Alertas() {
                                                     <BotonAccion
                                                         clase="btn-editar"
                                                         icono={completarIcon}
+                                                        iconoDark={completarIconDark}
                                                         onClick={() => handleMarcarLeida(n.id)}
                                                         titulo="Marcar como leída"
                                                     />

@@ -5,8 +5,10 @@ import { Form, Text, Select } from "../../components/common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import contrasenaIcono from "../../assets/icons/contrasena.svg";
+import contrasenaIconoDark from "../../assets/icons/contrasena2.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import editarIcono from "../../assets/icons/editar.svg";
+import editarIconoDark from "../../assets/icons/editar-2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import {
@@ -143,7 +145,7 @@ function PanelSolicitudes({ onCambioConteo }) {
                                 <td>{new Date(s.created_at).toLocaleDateString("es-CO")}</td>
                                 <td>
                                     <div className="btn-container">
-                                        <Boton clase="btn-azul" icono="fa-solid fa-check" titulo="Aprobar solicitud" texto="Aprobar"onClick={() => handleAprobar(s.id)} />
+                                        <Boton clase="btn-editar" icono="fa-solid fa-check" titulo="Aprobar solicitud" texto="Aprobar"onClick={() => handleAprobar(s.id)} />
                                         <Boton clase="btn-borrar" icono="fa-solid fa-xmark" texto="Rechazar" titulo="Rechazar solicitud" onClick={() => handleRechazar(s.id)} />
                                     </div>
                                 </td>
@@ -455,8 +457,9 @@ function PanelUsuarios() {
                                 <td>
                                     <div className="btn-container">
                                         <BotonAccion
-                                            clase="btn-azul"
+                                            clase="btn-editar"
                                             icono={contrasenaIcono}
+                                            iconoDark={contrasenaIconoDark}
                                             titulo="Cambiar contraseña"
                                             texto="Cambiar"
                                             disabled={u.editable === false}
@@ -799,7 +802,7 @@ function PanelRoles() {
                                     <div className="btn-container">
                                          
                                         <BotonAccion
-                                            clase="btn-editar" icono={editarIcono} titulo="Editar rol"
+                                            clase="btn-editar" icono={editarIcono} iconoDark={editarIconoDark} titulo="Editar rol"
                                             onClick={() => { setRolAEditar(r); setMostrarFormulario(true); }}
                                         />
 
