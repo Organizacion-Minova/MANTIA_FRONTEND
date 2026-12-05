@@ -357,6 +357,7 @@ export function FormatoGases() {
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Ubicación"
                                 id="filtroUbicacion"
                                 name="filtroUbicacion"
                                 value={filtrosEspeciales.ubicacion || ""}
@@ -364,6 +365,7 @@ export function FormatoGases() {
                                 opciones={opcionesUbicacion}
                             />
                             <Select
+                                label="Responsable"
                                 id="filtroResponsable"
                                 name="filtroResponsable"
                                 value={filtrosEspeciales.responsible_name || ""}

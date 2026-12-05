@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Select } from '../../components/common/forms.jsx';
 import NavigationHistory from "../navigation/NavigationHistory";
 
@@ -36,15 +37,26 @@ function PageWelcome({
 
 
 
-function Searcher({ value, onChange, placeholder = "Buscar...", rangoFecha, onRangoFechaChange, filtrosAdicionales = null, 
+function Searcher({
+    value,
+    onChange,
+    placeholder = "Buscar...",
+    rangoFecha,
+    onRangoFechaChange,
+    filtrosAdicionales = null,
+    elementosPorPagina,
+    setElementosPorPagina,
     filtrosFechas = [
         { valor: "", etiqueta: "Todas las fechas" },
         { valor: "hoy", etiqueta: "Hoy" },
         { valor: "7_dias", etiqueta: "Últimos 7 días" },
         { valor: "mes", etiqueta: "Este mes" },
         { valor: "anio", etiqueta: "Este año" }
-    ] }) {
+    ],
+}) {
     const mostrarFiltroFecha = !!onRangoFechaChange && typeof rangoFecha === "string";
+    const mostrarSelectorPagina = elementosPorPagina !== undefined && typeof setElementosPorPagina === "function";
+    const idTamanoPagina = useId();
 
     return (
         <div className="search-filters-section">
@@ -61,15 +73,30 @@ function Searcher({ value, onChange, placeholder = "Buscar...", rangoFecha, onRa
                 </div>
 
 
-                {(mostrarFiltroFecha || filtrosAdicionales) && (
+                {(mostrarFiltroFecha || filtrosAdicionales || mostrarSelectorPagina) && (
                     <div className="searcher-filters-container">
                         {mostrarFiltroFecha && (
                             <Select
+                                label="Fecha"
                                 id="filtro-fecha"
                                 name="filtro-fecha"
                                 value={rangoFecha ?? ""}
                                 onChange={(e) => onRangoFechaChange(e.target.value)}
                                 opciones={filtrosFechas}
+                            />
+                        )}
+                        {mostrarSelectorPagina && (
+                            <Select
+                                label="Filas por tabla"
+                                id={idTamanoPagina}
+                                name={idTamanoPagina}
+                                value={String(elementosPorPagina)}
+                                onChange={(event) => setElementosPorPagina(event.target.value)}
+                                opciones={[
+                                    { valor: "10", etiqueta: "10" },
+                                    { valor: "15", etiqueta: "15" },
+                                    { valor: "20", etiqueta: "20" },
+                                ]}
                             />
                         )}
                         {filtrosAdicionales}

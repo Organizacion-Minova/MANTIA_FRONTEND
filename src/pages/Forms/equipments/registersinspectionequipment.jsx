@@ -131,7 +131,7 @@ function RegistrosInspeccion() {
         setRangoFecha("");
         setPaginaActual(1);
     };
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(itemsFiltrados, 8);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(itemsFiltrados, 10);
 
     useEffect(() => {
         GetEquipmentInspections(id)
@@ -159,6 +159,8 @@ function RegistrosInspeccion() {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={setRangoFecha}
                     placeholder="Buscar por semana, por quien realizo la inspección o por versión del formato"
@@ -261,6 +263,7 @@ function RegistrosInspeccion() {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={itemsFiltrados.length}
                 />
             </div>
         </div>

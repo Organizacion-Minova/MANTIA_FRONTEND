@@ -453,7 +453,14 @@ export function UsoDiario( titulo='Mantia uso diario'){
     const registrosFiltrados = itemsFiltrados.filter(
         (r) => String(r.machine_id) === String(maquinaSeleccionada)
     );
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(registrosFiltrados, 7);
+    const {
+        datosPagina,
+        paginaActual,
+        totalPaginas,
+        setPaginaActual,
+        elementosPorPagina: elementosPorPaginaRegistros,
+        setElementosPorPagina: setElementosPorPaginaRegistros,
+    } = usePaginacion(registrosFiltrados, 10);
     const maquinaSeleccionadaActual = maquinas.find(
         (machine) => String(machine.id) === String(maquinaSeleccionada)
     );
@@ -485,7 +492,9 @@ export function UsoDiario( titulo='Mantia uso diario'){
         paginaActual: paginaMaquinasActual,
         totalPaginas: totalPaginasMaquinas,
         setPaginaActual: setPaginaMaquinas,
-    } = usePaginacion(maquinasFiltradas, 7);
+        elementosPorPagina: elementosPorPaginaMaquinas,
+        setElementosPorPagina: setElementosPorPaginaMaquinas,
+    } = usePaginacion(maquinasFiltradas, 10);
     const hayFiltrosMaquinas = busquedaMaquinas.trim() !== "" || Boolean(filtrosMaquinas.filtroRegistros);
     const borrarFiltrosMaquinas = () => {
         setBusquedaMaquinas("");
@@ -522,10 +531,13 @@ export function UsoDiario( titulo='Mantia uso diario'){
                             setBusquedaMaquinas(event.target.value);
                             setPaginaMaquinas(1);
                         }}
+                        elementosPorPagina={elementosPorPaginaMaquinas}
+                        setElementosPorPagina={setElementosPorPaginaMaquinas}
                         placeholder="Buscar por nombre, código o modelo de máquina"
                         filtrosAdicionales={
                             <>
                                 <Select
+                                    label="Registros"
                                     id="filtro-registros-maquina"
                                     name="filtro-registros-maquina"
                                     value={filtrosMaquinas.filtroRegistros || ""}
@@ -601,6 +613,7 @@ export function UsoDiario( titulo='Mantia uso diario'){
                         paginaActual={paginaMaquinasActual}
                         totalPaginas={totalPaginasMaquinas}
                         setPaginaActual={setPaginaMaquinas}
+                        totalDatos={maquinasFiltradas.length}
                     />
                 </div>
             </div>
@@ -621,6 +634,8 @@ export function UsoDiario( titulo='Mantia uso diario'){
                         setBusqueda(e.target.value);
                         setPaginaActual(1);
                     }}
+                    elementosPorPagina={elementosPorPaginaRegistros}
+                    setElementosPorPagina={setElementosPorPaginaRegistros}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={(valor) => {
                         setRangoFecha(valor);
@@ -740,6 +755,7 @@ export function UsoDiario( titulo='Mantia uso diario'){
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    totalDatos={registrosFiltrados.length}
                 />
             </div>
             {mostrarFormulario && (

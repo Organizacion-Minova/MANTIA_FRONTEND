@@ -40,7 +40,7 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
         setEstado("");
         setPaginaActual(1);
     };
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(itemsFiltrados, 7);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(itemsFiltrados, 10);
 
     useEffect(() => {
         setPaginaActual(1);
@@ -74,10 +74,13 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
                 <Searcher
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
                     placeholder="Buscar por nombre o categoría"
                     filtrosAdicionales={
                         <>
                             <Select
+                                label="Estado del formato"
                                 id="filtro-estado"
                                 name="filtro-estado"
                                 value={estado}
@@ -148,6 +151,7 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
                     paginaActual={paginaActual} 
                     totalPaginas={totalPaginas} 
                     setPaginaActual={setPaginaActual} 
+                    totalDatos={itemsFiltrados.length}
                 />
             </div>
         </div>

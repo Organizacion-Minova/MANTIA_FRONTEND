@@ -153,7 +153,9 @@ function TablaInventario({ filas, vacio, reiniciar, acciones }) {
         paginaActual,
         totalPaginas,
         setPaginaActual,
-    } = usePaginacion(filas, 7);
+        elementosPorPagina,
+        setElementosPorPagina,
+    } = usePaginacion(filas, 10);
 
     useEffect(() => {
         setPaginaActual(1);
@@ -208,6 +210,10 @@ function TablaInventario({ filas, vacio, reiniciar, acciones }) {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
+                    elementosPorPagina={elementosPorPagina}
+                    setElementosPorPagina={setElementosPorPagina}
+                    mostrarSelectorEnPaginacion
+                    totalDatos={filas.length}
                 />
                 
             </div>
@@ -681,6 +687,7 @@ export function CardUbication() {
                         filtrosAdicionales={
                             <div className="btn-container">
                                 <Select
+                                    label="Tipo"
                                     id="filtro-tipo"
                                     name="filtro-tipo"
                                     value={filtroTipoActivo}
@@ -695,6 +702,7 @@ export function CardUbication() {
                                 />
 
                                 <Select
+                                    label="Estado"
                                     id="filtro-estado"
                                     name="filtro-estado"
                                     value={filtroCondicion}
@@ -711,6 +719,7 @@ export function CardUbication() {
                                 />
 
                                 <Select
+                                    label="Categoría"
                                     id="filtro-categoria"
                                     name="filtro-categoria"
                                     value={

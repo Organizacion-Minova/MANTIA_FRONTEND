@@ -461,6 +461,7 @@ function PanelHistorial() {
                         paginaActual={datos?.paginacion?.pagina ?? 1}
                         totalPaginas={datos?.paginacion?.paginas ?? 1}
                         setPaginaActual={setPagina}
+                        totalDatos={datos?.paginacion?.total ?? datos?.paginacion?.total_registros ?? datos?.cambios?.length ?? 0}
                     />
                 </div>
             </div>
