@@ -13,6 +13,7 @@ import {
 } from "../../utils/validacionesUsuario";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import fotoIcono from "../../assets/icons/fotografia.svg"
+import fotoIconoDark from "../../assets/icons/fotografia2.svg"
 import llaveIcono from "../../assets/icons/llave.svg"
 
 const TIPOS_DOCUMENTO = [
@@ -311,6 +312,7 @@ function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
                                     <Boton
                                         clase="btn-2"
                                         img={fotoIcono}
+                                        imgDark={fotoIconoDark}
                                         texto={imgSrc || fotoGuardada ? "Nueva fotografia" : "Elegir foto"}
                                         titulo="Elegir una foto de tu equipo"
                                         onClick={(e) => { e.preventDefault(); inputRef.current?.click(); }}

@@ -16,6 +16,7 @@ import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { mensajeDeError } from "../../utils/errores";
 import agregarIcon from "../../assets/icons/agregar.svg";
@@ -760,7 +761,8 @@ function Maquinas(){
                                 <div className="btn-container__acciones">
                                 <BotonLink
                                     link={`/machines/cardmachine/${m.id}`}
-                                    clase="btn-azul"
+                                    clase="btn-editar"
+                                    imgDark={verIconoDark}
                                     img={verIcono}
                                     titulo="Ver detalles de la máquina"
                                 />

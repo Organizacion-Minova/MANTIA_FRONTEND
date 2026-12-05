@@ -16,6 +16,7 @@ import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import verIcono from "../../assets/icons/ver.svg";
+import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 import { useAuth } from "../../context/AuthContext.jsx";
 import agregarIcon from "../../assets/icons/agregar.svg";
@@ -756,7 +757,8 @@ function EquiposConsumibles(){
                             <div className="btn-container__acciones">
                                 <BotonLink
                                     link={`/equipment/cardequipment/${e.id}`}
-                                    clase="btn-azul"
+                                    clase="btn-editar"
+                                    imgDark={verIconoDark}
                                     img={verIcono}
                                     titulo="Ver detalles del equipo"
                                 />

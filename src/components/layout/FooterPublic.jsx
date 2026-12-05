@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import logoMantia from "../../assets/img/mantia-cm.jpg";
 
 const icons = {
@@ -28,6 +28,18 @@ function Icon({ name, size = 18 }) {
 export default function FooterPublic() {
   const [footerInView, setFooterInView] = useState(false);
   const footerRef = useRef(null);
+  const location = useLocation();
+  const returnTo = `${location.pathname}${location.search}${location.hash}`;
+
+  const volverArriba = () => {
+    const reducirMovimiento = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+    window.scrollTo({
+      top: 0,
+      behavior: reducirMovimiento ? "auto" : "smooth",
+    });
+  };
 
   useEffect(() => {
     const footer = footerRef.current;
@@ -91,13 +103,13 @@ export default function FooterPublic() {
           <h4>Términos y informacion</h4>
           <ul className="mt-footer-linklist">
             <li>
-              <Link to="/terms">Términos de uso</Link>
+              <Link to="/terms" state={{ returnTo }}>Términos de uso</Link>
             </li>
             <li>
-              <Link to="/about">Acerca de</Link>
+              <Link to="/about" state={{ returnTo }}>Acerca de</Link>
             </li>
             <li>
-             <Link to="/help">Ayuda</Link>
+              <Link to="/help" state={{ returnTo }}>Ayuda</Link>
             </li>
           </ul>
         </div>
@@ -131,6 +143,18 @@ export default function FooterPublic() {
             </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-footer-back-top-container">
+        <button
+          type="button"
+          className="mt-login-btn mt-footer-back-top"
+          onClick={volverArriba}
+          aria-label="Volver al inicio de la página"
+        >
+          <i className="fa-solid fa-arrow-up" aria-hidden="true"></i>
+          Volver arriba
+        </button>
       </div>
 
       <div className="mt-footer-bottom">

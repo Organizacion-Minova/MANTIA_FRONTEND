@@ -5,7 +5,7 @@ import loginImage from "../../assets/img/Mantia2..png";
 import "../../styles/global.css";
 import "../../styles/Components.modules.css";
 import { Boton, BotonAccion } from "../../components/common/Button";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import AuthScene from "./AuthScene";
 import { useAuth } from "../../context/AuthContext.jsx";
 import LoadingScreen from "../../components/LoadingScreen.jsx";
@@ -27,6 +27,7 @@ const Login = () => {
     const [captchaToken, setCaptchaToken] = useState("");
     const [reinicioCaptcha, setReinicioCaptcha] = useState(0);
     const navigate = useNavigate();
+    const location = useLocation();
     const [params] = useSearchParams();
     const [showPassword, setShowPassword] = useState(false);
  
@@ -141,29 +142,39 @@ const Login = () => {
                             <Captcha onToken={setCaptchaToken} reiniciar={reinicioCaptcha} />
 
                             <Boton
-                                clase="btn-azul"
+                                clase="btn-azul auth-card-submit-button"
                                 texto="Iniciar Sesión"
                             />
 
-                            <div className="links-footer">
-                                <span>
-                                    ¿No recuerdas tu contraseña?{" "}
-                                    <Link to="/ResetPassword">
-                                        Restablecer
-                                    </Link>
-                                </span>
-                                <span>
-                                    ¿No tienes una cuenta?{" "}
-                                    <Link to="/register">Solicitar</Link>
-                                </span>
-                                <span>
-                                    <Link to="/">
-                                        <i className="fa-solid fa-house"></i> Regresar al inicio
-                                    </Link>
-                                </span>
-                                <span>
-                                    <Link to="/terms">Términos de uso</Link>
-                                </span>
+                            <div className="links-footer login-footer-links">
+                                <div className="login-footer-auth-links">
+                                    <span>
+                                        ¿Olvidaste tu contraseña?{" "}
+                                        <Link to="/ResetPassword">Restablecerla</Link>
+                                    </span>
+                                    <span>
+                                        ¿No tienes una cuenta?{" "}
+                                        <Link to="/register">Solicitar acceso</Link>
+                                    </span>
+                                </div>
+                                <div className="login-footer-navigation-links">
+                                    <span>
+                                        <Link to="/">
+                                            <i className="fa-solid fa-house" aria-hidden="true"></i>{" "}
+                                            Volver al inicio
+                                        </Link>
+                                    </span>
+                                    <span>
+                                        <Link
+                                            to="/terms"
+                                            state={{
+                                                returnTo: `${location.pathname}${location.search}${location.hash}`,
+                                            }}
+                                        >
+                                            Términos de uso
+                                        </Link>
+                                    </span>
+                                </div>
                             </div>
                         </form>
 

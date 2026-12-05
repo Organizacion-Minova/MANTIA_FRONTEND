@@ -2,6 +2,12 @@ import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Spinner from "./skeletons/spinner.jsx";
 
+function obtenerEtiquetaAccesible(ariaLabel, titulo, texto) {
+    if (ariaLabel) return ariaLabel;
+    if (titulo) return titulo;
+    return typeof texto === "string" || typeof texto === "number" ? String(texto) : undefined;
+}
+
 // Tiempo mínimo entre dos clics del mismo botón cuando su acción termina al instante
 // (no devuelve una promesa). Cubre el doble clic sin molestar al usar el botón a ritmo normal.
 const ENFRIAMIENTO_MS = 300;
@@ -46,9 +52,10 @@ function useUnSoloClic(onClick) {
     return { manejarClick, ocupado };
 }
 
-export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, titulo, loading = false} ){
+export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, titulo, ariaLabel, loading = false} ){
     const { manejarClick, ocupado } = useUnSoloClic(onClick);
     const mostrandoCarga = loading || ocupado;
+    const etiquetaAccesible = obtenerEtiquetaAccesible(ariaLabel, titulo, texto);
 
     return(
         <button
@@ -57,6 +64,7 @@ export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, ti
             onClick={manejarClick}
             disabled={disabled || loading || ocupado}
             aria-busy={loading || ocupado || undefined}
+            aria-label={etiquetaAccesible}
             title={titulo}
         >
             {mostrandoCarga ? (
@@ -90,6 +98,7 @@ export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, ti
 export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, disabled, titulo, ariaLabel, loading = false }) {
     const { manejarClick, ocupado } = useUnSoloClic(onClick);
     const mostrandoCarga = loading || ocupado;
+    const etiquetaAccesible = obtenerEtiquetaAccesible(ariaLabel, titulo, texto);
 
     return (
         <button
@@ -98,7 +107,7 @@ export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, 
             onClick={manejarClick}
             disabled={disabled || loading || ocupado}
             title={titulo}
-            aria-label={ariaLabel}
+            aria-label={etiquetaAccesible}
             aria-busy={loading || ocupado || undefined}
         >
             {mostrandoCarga ? (
@@ -126,9 +135,12 @@ export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, 
     );
 }
 
-export function BotonLink({link,clase,texto,icono,img,imgDark,titulo,state}){
+export function BotonLink({link,clase,texto,icono,img,imgDark,titulo,state,ariaLabel}){
+    const etiquetaAccesible = obtenerEtiquetaAccesible(ariaLabel, titulo, texto);
+
     return(
-        <Link to={link} state={state}><button  className={clase} title={titulo}>
+        <Link to={link} state={state} aria-label={etiquetaAccesible}>
+            <button className={clase} title={titulo} aria-label={etiquetaAccesible}>
             {img ? (
                 <>
                     <img
@@ -150,7 +162,8 @@ export function BotonLink({link,clase,texto,icono,img,imgDark,titulo,state}){
                 <i className={icono}></i>
             ) : null}
             {texto}
-        </button></Link>
+            </button>
+        </Link>
     )
 
 }

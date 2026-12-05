@@ -104,6 +104,7 @@ main.cerrado{
     display: flex;
     gap: 15px;
     flex-wrap: wrap;
+    
 }
 
 .btn-container2{
@@ -115,6 +116,7 @@ main.cerrado{
 .btn-container__acciones{
     display: flex;
     align-items: center;
+    text-align: center;
     justify-content: center;
     gap: 0.5rem;
     flex-wrap: wrap;
@@ -188,7 +190,7 @@ main.cerrado{
 /* ESTE BOTON SE USA PARA OPCION SECUNDARIA */
 .btn-2{
     background:    var(--fondo);
-    color:        #15ad94;
+    color:       var(--secundario);
     border: solid 2px var(--secundario);
     border-radius: 1rem;
     padding:       0.875rem 1.75rem;
@@ -260,6 +262,8 @@ main.cerrado{
 .btn-editar{
     background:none;
     border:none;
+    color: var(--secundario);
+    font-weight:bold;
     border-radius: 1.5rem;
     padding:       0.875rem 1.75rem;
     cursor:        pointer;
@@ -370,6 +374,11 @@ html.dark-theme .boton-accion__icono--dark {
 
 .search-filters-section { display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1rem; width: 100%; }
 .search-main { display: flex; align-items: flex-end; gap: 0.75rem; flex-wrap: wrap; width: 100%; }
+.search-wrapper { flex: 1 1 300px; display: flex;
+flex-direction: column;
+align-items: center;
+gap: 0.75rem;
+}
 .search-wrapper { flex: 1 1 300px; position: relative; min-width: 250px; }
 .search-wrapper i {
     position: absolute;
