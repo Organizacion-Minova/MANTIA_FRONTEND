@@ -3,7 +3,7 @@ import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome,Searcher } from "../../components/common/welcome";
 import { Form, Text, Select,Textarea } from "../../components/common/forms";
 import { GetCategoryTools, GetTools, DeleteTool, CreateTool, UpdateTool } from "../../api/Toolsapi";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion   } from "../../components/common/Paginacion";
 import { obtenerUbicaciones } from "../../api/location";
 import { capitalizarPrimeraLetra, soloNumeros, sinCaracteresEspeciales, tieneGroserias, validarCaracteresEspeciales } from "../../components/common/Validations";
@@ -428,7 +428,19 @@ function ToolsNoConsumables(){
         setMostrarFormulario(true);
     }
     if (cargando) {
-        return <LoadingScreen indeterminado />;
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="HERRAMIENTAS NO CONSUMIBLES"
+                        descripcion="Este es el formato de las herramientas no consumibles."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={8}
+                label="Cargando herramientas no consumibles"
+            />
+        );
     }
     const cambiarEstadoSeleccionado = (toolId, nuevoEstado) => {
         setEstadoSeleccionado((prev) => ({

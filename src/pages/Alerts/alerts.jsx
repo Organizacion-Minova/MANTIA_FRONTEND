@@ -6,6 +6,7 @@ import { useSearch } from "../../hooks/useSearch";
 import LoadingScreen from "../../components/LoadingScreen";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useToast } from "../../context/ToastContext.jsx";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import {
     obtenerHistorialNotificaciones,
     marcarComoLeida,
@@ -222,7 +223,18 @@ function Alertas() {
 
     const sinLeer = alertas.filter((n) => !n.leida).length;
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) {
+        return( 
+         <SkeletonTable
+        columns={7}
+        label="Cargando alertas"
+        header={<PageWelcome
+            titulo="ALERTAS"
+            descripcion="Este es el historial de alertas del sistema."
+            />
+        }
+        />
+    );}
     return (
         <div className="list-grid">
             <header className="bienvenida">

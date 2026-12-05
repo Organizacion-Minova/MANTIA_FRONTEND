@@ -3,7 +3,7 @@ import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { obtenerMedicionesGases, crearMedicionGases, eliminarMedicionGases } from "../../api/gasMeasurement";
 import { useSearch } from "../../hooks/useSearch";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { exportarGasExcelRango, exportarGasPdfRango } from "../../api/gasMeasurement";
 import { useToast } from "../../context/ToastContext.jsx";
@@ -171,7 +171,21 @@ function Gases() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="MEDICIÓN DE GASES"
+                        descripcion="Este es el formato con el registro de gases."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={4}
+                label="Cargando mediciones de gases"
+            />
+        );
+    }
     return (
         <div className="list-grid">
             <header className="bienvenida">

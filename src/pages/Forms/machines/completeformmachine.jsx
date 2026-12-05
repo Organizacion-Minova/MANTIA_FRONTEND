@@ -3,7 +3,8 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
 import { Text } from "../../../components/common/forms";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
+import SkeletonsFormatTables from "../../../components/common/skeletons/SkeletonsFormatTables";
 import FormularioRegistroMaquina from "../../../pages/Forms/machines/formmachine";
 import { GetMachineFormat, GetMachineRecordPeriod, SaveMachineRecord } from "../../../api/machinesapi";
 import { TIPOS, rutaForm, rutaMaquina } from "../../../components/common/Formarchine";
@@ -82,7 +83,11 @@ export default function LlenarRegistroMaquina() {
     };
 
     if (!tipo) return <p>Tipo de formato no válido.</p>;
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) {
+        return tipo.diario
+            ? <SkeletonsFormatTables type="daily" />
+            : <SkeletonFormats label={`Cargando ${tipo.titulo.toLocaleLowerCase("es")}`} />;
+    }
 
     if (error || !datos || !datos.category) {
         return (
@@ -131,7 +136,9 @@ export default function LlenarRegistroMaquina() {
 
             <div className="machine-format-grid__wide">
                 {cargandoPeriodo || !periodo ? (
-                    <LoadingScreen indeterminado />
+                    tipo.diario
+                        ? <SkeletonsFormatTables type="daily" />
+                        : <SkeletonFormats label={`Cargando ${tipo.titulo.toLocaleLowerCase("es")}`} />
                 ) : (
                     <FormularioRegistroMaquina
                         key={periodo.start}

@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { Boton } from "../../components/common/Button";
 import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { obtenerPruebas, correrPruebas } from "../../api/admin";
 import "../../styles/paneles-admin.css";
@@ -60,7 +61,7 @@ function PanelPruebas() {
         }, {});
     }, [resultado, soloFallas]);
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonCardElement />;
 
     return (
         <>
@@ -80,10 +81,11 @@ function PanelPruebas() {
                 <div className="btn-container" style={{ marginTop: "1rem" }}>
                     <Boton
                         clase="btn-azul"
-                        icono={corriendo ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-play"}
+                        icono="fa-solid fa-play"
                         texto={corriendo ? "Corriendo pruebas..." : "Correr pruebas"}
                         titulo="Ejecutar todas las pruebas automatizadas"
                         disabled={corriendo || !estado?.disponible}
+                        loading={corriendo}
                         onClick={(e) => { e.preventDefault(); return correr(); }}
                     />
                     {resultado?.total > 0 && (

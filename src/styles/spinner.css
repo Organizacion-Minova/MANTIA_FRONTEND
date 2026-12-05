@@ -1,0 +1,24 @@
+.mantia-spinner {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    border: 0.14em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    vertical-align: -0.125em;
+    animation: mantia-spinner-rotate 0.7s linear infinite;
+}
+
+@keyframes mantia-spinner-rotate {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mantia-spinner {
+        animation: none;
+    }
+}

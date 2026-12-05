@@ -3,7 +3,6 @@ import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome"; 
 import { Form, Text, Textarea, Select } from "../../components/common/forms";
 import { GetCategoryTools, CreateCategoryTools, DeleteCategoryTools, UpdateCategoryTools } from "../../api/Toolsapi";
-import LoadingScreen from "../../components/LoadingScreen";
 import { usePaginacion, Paginacion   } from "../../components/common/Paginacion";
 import { capitalizarPrimeraLetra, sinCaracteresEspeciales, validarCaracteresEspeciales, validarGroserias } from "../../components/common/Validations";
 import { validarCamposRequeridos } from "../../components/common/requiredFields";
@@ -16,6 +15,7 @@ import borrarIcono from "../../assets/icons/borrar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import listaIcon from "../../assets/icons/lista.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 
 const obtenerClaveBorrador = (usuarioId, tipo) =>
     `mantia_borrador_categorias_herramientas_${tipo}_${usuarioId}`;
@@ -369,7 +369,19 @@ export function Consumibles(){
             .finally(() => setCargando(false))
     }
     useEffect(()=>{cargarCategorias();},[])
-    if (cargando) return <LoadingScreen indeterminado/>;
+    if (cargando) return <SkeletonTable
+        header={
+                <PageWelcome
+                    titulo="CATEGORÍAS DE HERRAMIENTAS CONSUMIBLES"
+                    descripcion="Este es el formato de las categorías de herramientas consumibles."
+                    mostrarHistorial={true}
+                />
+              
+
+                }
+        columns={4}
+        label="Cargando categorias herramientas consumibles"
+    />;
     
     const handleEliminar = async (id) => {
         let confirmar = await pedirConfirmacion({
@@ -547,8 +559,18 @@ export function No_Consumibles(){
             .finally(() => setCargando(false))
     }
     useEffect(()=>{cargarCategorias();},[])
-    if (cargando) return <LoadingScreen indeterminado/>;
-    
+    if (cargando) return <SkeletonTable
+        header={
+                <PageWelcome
+                    titulo="CATEGORÍAS DE HERRAMIENTAS NO CONSUMIBLES"
+                    descripcion="Este es el formato de las categorías de herramientas no consumibles."
+                    />
+        }
+        
+        columns={4}
+        label="Cargando categorias herramientas consumibles"
+    />;
+
     const handleEliminar = async (id) => {
         let confirmar = await pedirConfirmacion({
             titulo: "Eliminar categoría",

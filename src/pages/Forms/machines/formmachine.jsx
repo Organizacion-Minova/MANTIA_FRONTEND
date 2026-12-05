@@ -345,6 +345,7 @@ export default function FormularioRegistroMaquina({
                     texto={enviando ? "Guardando..." : "Guardar"}
                     onClick={guardar}
                     titulo="Guardar el registro de inspección"
+                    loading={enviando}
                 />
             </div>
         </div>

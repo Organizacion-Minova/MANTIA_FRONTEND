@@ -4,7 +4,7 @@ import { PageWelcome,Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Dropzone, Select, Date } from "../../components/common/forms";
 import { GetEquipments, DeleteEquipment, CreateEquipment, UpdateEquipment } from "../../api/Equipmentsapi";
 import { obtenerUbicaciones } from "../../api/location";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { usePaginacion,Paginacion } from "../../components/common/Paginacion";
 import { useSearch } from "../../hooks/useSearch";
 import api from "../../api/axios";
@@ -671,7 +671,21 @@ function EquiposNoConsumibles(){
         setMostrarFormulario(true);
     }
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) {
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="Equipos no consumibles"
+                        descripcion="Este es el formato de los equipos"
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={8}
+                label="Cargando equipos no consumibles"
+            />
+        );
+    }
     return(
         <div className="list-grid">
             <header className="bienvenida">

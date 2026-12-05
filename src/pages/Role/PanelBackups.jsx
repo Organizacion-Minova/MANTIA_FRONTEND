@@ -3,13 +3,14 @@ import { Boton } from "../../components/common/Button";
 import { Form, Text, Checkbox } from "../../components/common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import LoadingScreen from "../../components/LoadingScreen";
+
 import {
     obtenerBackups, crearPrimerBackup, crearBackup,
     descargarBackup, eliminarBackup, restaurarBackup,
 } from "../../api/admin";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { erroresDelServidor } from "../../utils/validacionesUsuario";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 
 const ACCIONES = {
     generar: {
@@ -132,7 +133,10 @@ function PanelBackups() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonTable
+        columns={7}
+        label="Cargando copias de seguridad"
+    />;
 
     if (error) return <p className="error-texto" role="alert">{error}</p>;
 
@@ -257,6 +261,12 @@ function PanelBackups() {
                     onCancel={cerrarAccion}
                     onSubmit={handleConfirmar}
                     textoBoton={info.boton}
+                    textoBotonCargando={
+                        accion.tipo === "generar" ? "Generando..."
+                            : accion.tipo === "descargar" ? "Descargando..."
+                                : accion.tipo === "restaurar" ? "Restaurando..."
+                                    : "Eliminando..."
+                    }
                     iconoBoton={info.icono}
                     tituloBoton={info.boton}
                     noValidate

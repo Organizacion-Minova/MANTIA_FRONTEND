@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 import api from '../../api/axios';
 import { mensajeDeError } from '../../utils/errores';
 import { guardarAccion, obtenerEstado, suscribir } from './chatStore.js';
+import Spinner from '../common/skeletons/spinner.jsx';
 import '../../styles/IA-acciones.css';
 import escudoIcon from '../../assets/icons/escudo.svg';
 
@@ -43,9 +44,10 @@ export default function TarjetaAccion({ accion }) {
             type="button"
             className="mc-accion-confirmar"
             disabled={estado === 'enviando'}
+            aria-busy={estado === 'enviando' || undefined}
             onClick={() => responder(true)}
           >
-            {estado === 'enviando' ? 'Procesando…' : 'Confirmar'}
+            {estado === 'enviando' ? <><Spinner /> Procesando…</> : 'Confirmar'}
           </button>
           <button
             type="button"

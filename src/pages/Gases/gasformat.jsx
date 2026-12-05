@@ -5,7 +5,7 @@ import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Select, Dropzone } from '../../components/common/forms';
 import { obtenerMedicionPorId, actualizarDetalleGases, actualizarCabeceraGases } from "../../api/gasMeasurement";
 import { useSearch } from "../../hooks/useSearch";
-import LoadingScreen from "../../components/LoadingScreen";
+import SkeletonsFormatTables from "../../components/common/skeletons/SkeletonsFormatTables";
 import { useToast } from "../../context/ToastContext.jsx";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -341,7 +341,7 @@ export function FormatoGases() {
         ...[...new Set(detalles.map((d) => d.responsible_name).filter(Boolean))].map((r) => ({ valor: r, etiqueta: r }))
     ];
 
-    if (cargando) return <LoadingScreen indeterminado/>
+    if (cargando) return <SkeletonsFormatTables type="gas" />;
     return (
         <div className="list-grid">
             <header className="bienvenida">

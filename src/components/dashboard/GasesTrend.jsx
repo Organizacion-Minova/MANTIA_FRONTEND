@@ -92,7 +92,16 @@ export default function GasesTrend({ gases, state }) {
           >
             <h4>{meta.label} <span>[{meta.unidad}]</span></h4>
             <div className="gases-carousel__canvas">
-              <Bar options={getChartOptions(meta)} data={getChartData(meta, registro)} />
+              <Bar
+                options={{
+                  ...getChartOptions(meta),
+                  animation: {
+                    duration: 900,
+                    easing: "easeOutQuart",
+                  },
+                }}
+                data={getChartData(meta, registro)}
+              />
             </div>
           </Link>
         ))}

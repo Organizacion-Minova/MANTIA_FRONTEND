@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Boton, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
+import SkeletonsFormatTables from "../../../components/common/skeletons/SkeletonsFormatTables";
 import FormatoPapelMaquina from "./formpapermachine";
 import { GetMachineRecord } from "../../../api/machinesapi";
 import { TIPOS, rutaForm } from "../../../components/common/Formarchine";
@@ -30,7 +31,11 @@ export default function VerRegistroMaquina() {
     }, [kind, recordId]);
 
     if (!tipo) return <p>Tipo de formato no válido.</p>;
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) {
+        return tipo.diario
+            ? <SkeletonsFormatTables type="daily" />
+            : <SkeletonFormats label={`Cargando ${tipo.titulo.toLocaleLowerCase("es")}`} />;
+    }
     if (error || !registro) return <p>No se pudo cargar el registro.</p>;
 
     const fecha = tipo.diario ? registro.week_start : registro.inspection_date;

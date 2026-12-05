@@ -84,6 +84,7 @@ export default function Captcha({ onToken, reiniciar = 0 }) {
                     iconoFa="fa-solid fa-rotate-right"
                     titulo="Cambiar imagen"
                     disabled={cargando}
+                    loading={cargando}
                     onClick={cargar}
                 />
             </div>

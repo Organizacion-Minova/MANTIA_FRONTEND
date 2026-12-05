@@ -1,9 +1,9 @@
 import { useEffect, useState } from "react";
-import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
 import { Date as CampoFecha } from "../../../components/common/forms";
-import LoadingScreen from "../../../components/LoadingScreen";
+import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
 import izquierdaIcon from "../../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../../assets/icons/flecha-izquierda2.svg";
 import FormatoInspeccion from "./forminspectionequipment";
@@ -14,15 +14,29 @@ export default function LlenarInspeccion() {
     const { id } = useParams();
     const navigate = useNavigate();
     const [searchParams] = useSearchParams();
-    const [datos, setDatos] = useState(null);
+    const location = useLocation();
+    const datosIniciales = location.state?.equipmentId === String(id)
+        ? location.state.inspectionFormatData
+        : null;
+    const [datos, setDatos] = useState(datosIniciales);
     const [semana, setSemana] = useState(searchParams.get("week") || fechaHoy());
     const [semanaInfo, setSemanaInfo] = useState(null);
-    const [cargando, setCargando] = useState(true);
+    const [cargando, setCargando] = useState(!datosIniciales);
     const [cargandoSemana, setCargandoSemana] = useState(false);
     const [error, setError] = useState(false);
     const [enviando, setEnviando] = useState(false);
 
     useEffect(() => {
+        if (datosIniciales) {
+            if (!datosIniciales.format) {
+                navigate(`/equipment/cardequipment/${id}/inspection/questions`, {
+                    replace: true,
+                    state: location.state,
+                });
+            }
+            return;
+        }
+
         GetEquipmentInspectionFormat(id)
             .then((data) => {
                 if (!data.format) {
@@ -36,10 +50,10 @@ export default function LlenarInspeccion() {
                 setError(true);
             })
             .finally(() => setCargando(false));
-    }, [id]);
+    }, [id, navigate, datosIniciales, location.state]);
 
     useEffect(() => {
-        if (!datos || !semana) return;
+        if (!datos?.format || !semana) return;
         setCargandoSemana(true);
         GetInspectionWeek(datos.format.id, semana)
             .then((data) => setSemanaInfo(data))
@@ -66,7 +80,7 @@ export default function LlenarInspeccion() {
         }
     };
 
-    if (cargando) return <LoadingScreen indeterminado />;
+    if (cargando) return <SkeletonFormats />;
 
     if (error || !datos) {
         return (
@@ -107,7 +121,7 @@ export default function LlenarInspeccion() {
 
             <div className="equipment-format-grid__wide">
                 {cargandoSemana || !semanaInfo ? (
-                    <LoadingScreen indeterminado />
+                    <SkeletonFormats label="Cargando inspección de la semana" />
                 ) : (
                     <FormatoInspeccion
                         key={semanaInfo.week_start}
