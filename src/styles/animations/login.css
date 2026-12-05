@@ -48,6 +48,64 @@
     color: var(--acento-mantia)
 }
 
+.login-container .auth-card-submit-button {
+    font-size: 16px;
+}
+
+.login-container .login-footer-links {
+    margin-top: 16px;
+    gap: 0;
+}
+
+.login-footer-auth-links,
+.login-footer-navigation-links {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.login-footer-auth-links {
+    gap: 8px;
+}
+
+.login-footer-navigation-links {
+    gap: 6px;
+    width: 100%;
+    margin-top: 16px;
+    padding-top: 8px;
+    font-size: 0.75rem;
+    border-top: 1px solid var(--texto2);
+}
+
+.login-footer-navigation-links a {
+    color: var(--texto2);
+    font-weight: 500;
+}
+
+.login-footer-navigation-links a:hover {
+    color: var(--secundario);
+}
+
+.login-footer-action {
+    padding: 0;
+    border: 0;
+    color: var(--secundario);
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.login-footer-action:hover {
+    color: var(--acento-mantia);
+    text-decoration: underline;
+}
+
+.login-footer-action:focus-visible {
+    outline: 2px solid var(--secundario);
+    outline-offset: 2px;
+}
+
 .terms-consent {
     display: flex;
     align-items: center;

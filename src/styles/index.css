@@ -80,6 +80,31 @@ body {
   box-shadow: var(--sombra-contenedor-hover);
 }
 
+.mt-legal__ruta .mt-public-back-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2rem;
+  padding: 0.35rem 0.65rem;
+  border: 0;
+  border-radius: 0.5rem;
+  color: var(--texto2);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.mt-legal__ruta .mt-public-back-button:hover {
+  background: var(--hover-principal);
+  color: var(--secundario);
+}
+
+.mt-legal__ruta .mt-public-back-button:focus-visible {
+  outline: 0.125rem solid var(--secundario);
+  outline-offset: 0.125rem;
+}
+
 /* Header con fondo propio para páginas internas */
 .mt-header.mt-header-solid {
   background: var(--principal);
@@ -649,6 +674,16 @@ body {
   padding: 1rem 1rem 1.2rem 1rem;
   border-top: 1px solid rgba(255,255,255,0.08);
   background: rgba(2,15,14,0.3);
+}
+
+.mt-footer-back-top-container {
+  display: flex;
+  justify-content: center;
+  padding: 1.25rem 1rem 1rem;
+}
+
+.mt-footer-back-top {
+  flex-shrink: 0;
 }
 
 /* =====================================================
