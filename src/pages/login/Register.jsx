@@ -365,6 +365,7 @@ const Register = () => {
                                 clase="btn-azul"
                                 texto={loading ? "Registrando..." : "Registrarse"}
                                 disabled={loading}
+                                loading={loading}
                             />
 
                             <div className="links-footer">

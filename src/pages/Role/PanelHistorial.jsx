@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Boton } from "../../components/common/Button";
 import { Form, Text, Select, Checkbox, Date as CampoFecha } from "../../components/common/forms";
-import { useToast } from "../../context/ToastContext";h
+import { useToast } from "../../context/ToastContext";
 import { Paginacion } from "../../components/common/Paginacion";
 import { formatRelativeTime } from "../../components/dashboard/formatRelativeTime";
 import { obtenerHistorial, obtenerCambio, revertirCambio } from "../../api/admin";

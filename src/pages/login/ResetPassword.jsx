@@ -183,6 +183,7 @@ const ResetPassword = () => {
                                         clase="btn-azul"
                                         texto={loading ? "Enviando código..." : "Enviar código de verificación"}
                                         disabled={loading}
+                                        loading={loading}
                                     />
 
                                     <div className="links-footer">
@@ -305,6 +306,7 @@ const ResetPassword = () => {
                                         clase="btn-azul"
                                         texto={loading ? "Actualizando..." : "Actualizar Contraseña"}
                                         disabled={loading}
+                                        loading={loading}
                                     />
 
                                     <div className="links-footer">

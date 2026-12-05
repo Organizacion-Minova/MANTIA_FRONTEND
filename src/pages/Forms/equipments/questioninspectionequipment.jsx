@@ -574,7 +574,9 @@ export default function ConstructorFormato({ editar = false }) {
                     icono="fa-solid fa-floppy-disk"
                     texto={enviando ? "Guardando..." : "Guardar formato"} 
                     onClick={handleGuardar} 
-                    titulo="Guardar el formato de inspección"/>
+                    titulo="Guardar el formato de inspección"
+                    loading={enviando}
+                />
                 <div className="footer-btns">
                     <BotonLink 
                         link={`/equipment/cardequipment/${id}`} 

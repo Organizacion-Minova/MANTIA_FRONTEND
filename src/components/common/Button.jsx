@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import Spinner from "./skeletons/spinner.jsx";
 
 // Tiempo mínimo entre dos clics del mismo botón cuando su acción termina al instante
 // (no devuelve una promesa). Cubre el doble clic sin molestar al usar el botón a ritmo normal.
@@ -45,19 +46,22 @@ function useUnSoloClic(onClick) {
     return { manejarClick, ocupado };
 }
 
-export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, titulo} ){
+export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, titulo, loading = false} ){
     const { manejarClick, ocupado } = useUnSoloClic(onClick);
+    const mostrandoCarga = loading || ocupado;
 
     return(
         <button
             type="submit"
             className={clase}
             onClick={manejarClick}
-            disabled={disabled || ocupado}
-            aria-busy={ocupado || undefined}
+            disabled={disabled || loading || ocupado}
+            aria-busy={loading || ocupado || undefined}
             title={titulo}
         >
-             {img ? (
+            {mostrandoCarga ? (
+                <Spinner />
+            ) : img ? (
                 <>
                     <img
                         className={`boton-link__icono${imgDark ? " boton-link__icono--light" : ""}`}
@@ -83,12 +87,23 @@ export function Boton( {clase, texto, onClick, icono, img, imgDark, disabled, ti
     )
 }
 
-export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, disabled, titulo, ariaLabel }) {
+export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, disabled, titulo, ariaLabel, loading = false }) {
     const { manejarClick, ocupado } = useUnSoloClic(onClick);
+    const mostrandoCarga = loading || ocupado;
 
     return (
-        <button type="button" className={clase} onClick={onClick} disabled={disabled} title={titulo} aria-label={ariaLabel}>
-            {iconoFa ? (
+        <button
+            type="button"
+            className={clase}
+            onClick={manejarClick}
+            disabled={disabled || loading || ocupado}
+            title={titulo}
+            aria-label={ariaLabel}
+            aria-busy={loading || ocupado || undefined}
+        >
+            {mostrandoCarga ? (
+                <Spinner />
+            ) : iconoFa ? (
                 <i className={iconoFa} aria-hidden="true"></i>
             ) : icono && (
                 <img
@@ -98,7 +113,7 @@ export function BotonAccion({ clase, texto, onClick, icono, iconoDark, iconoFa, 
                     aria-hidden="true"
                 />
             )}
-            {!iconoFa && iconoDark && (
+            {!mostrandoCarga && !iconoFa && iconoDark && (
                 <img
                     className="boton-accion__icono boton-accion__icono--dark"
                     src={iconoDark}

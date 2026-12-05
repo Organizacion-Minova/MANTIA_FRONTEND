@@ -81,10 +81,11 @@ function PanelPruebas() {
                 <div className="btn-container" style={{ marginTop: "1rem" }}>
                     <Boton
                         clase="btn-azul"
-                        icono={corriendo ? "fa-solid fa-spinner fa-spin" : "fa-solid fa-play"}
+                        icono="fa-solid fa-play"
                         texto={corriendo ? "Corriendo pruebas..." : "Correr pruebas"}
                         titulo="Ejecutar todas las pruebas automatizadas"
                         disabled={corriendo || !estado?.disponible}
+                        loading={corriendo}
                         onClick={(e) => { e.preventDefault(); return correr(); }}
                     />
                     {resultado?.total > 0 && (

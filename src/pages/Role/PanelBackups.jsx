@@ -3,7 +3,7 @@ import { Boton } from "../../components/common/Button";
 import { Form, Text, Checkbox } from "../../components/common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
-import LoadingScreen from "../../components/LoadingScreen";
+
 import {
     obtenerBackups, crearPrimerBackup, crearBackup,
     descargarBackup, eliminarBackup, restaurarBackup,
@@ -257,6 +257,12 @@ function PanelBackups() {
                     onCancel={cerrarAccion}
                     onSubmit={handleConfirmar}
                     textoBoton={info.boton}
+                    textoBotonCargando={
+                        accion.tipo === "generar" ? "Generando..."
+                            : accion.tipo === "descargar" ? "Descargando..."
+                                : accion.tipo === "restaurar" ? "Restaurando..."
+                                    : "Eliminando..."
+                    }
                     iconoBoton={info.icono}
                     tituloBoton={info.boton}
                     noValidate
