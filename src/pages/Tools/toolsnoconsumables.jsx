@@ -520,49 +520,60 @@ function ToolsNoConsumables(){
                         </tr>
                     </thead>
                     <tbody>
-                        {datosPagina.map((h)=>{
-                        const estadoActual = estadoSeleccionado[h.id] || "total";
-                        return (
-                        <tr key={h.id}>
-                            <td>{h.code}</td>
-                            <td>{h.name}</td>
-                            <td>
-                                <Select
-                                    id={`estado-${h.id}`}
-                                    name={`estado-${h.id}`}
-                                    value={estadoActual}
-                                    opciones={[{ valor: "total", etiqueta: "Total" }, 
-                                                { valor: "bueno", etiqueta: "Bueno" }, 
-                                                { valor: "regular", etiqueta: "Regular" }, 
-                                                { valor: "malo", etiqueta: "Malo" }]}
-                                    onChange={(e) => cambiarEstadoSeleccionado(h.id, e.target.value)}
-                                />
-                            </td>
-                            <td>
-                                {obtenerCantidadSegunEstado(h, estadoActual)}
-                            </td>
-                            <td>{h.ubicacion.name}</td>
-                            <td>{h.categoria?.name || "Sin categoría"}</td>
-                            <td>{h.observations}</td>
-                            <td>
-                                <div className="btn-container__acciones">
-                                     <BotonAccion
-                                         clase="btn-editar"
-                                         icono={editarIcono}
-                                         iconoDark={editarIconoDark}
-                                         onClick={() => handleAbrirEditar(h)}
-                                         titulo="Editar herramienta"
-                                     />
-                                     <BotonAccion
-                                         clase="btn-borrar"
-                                         icono={borrarIcono}
-                                         onClick={() => handleEliminar(h.id)}
-                                         titulo="Eliminar herramienta"
-                                     />
-                                </div>
-                            </td>
-                        </tr>
-                        )})}
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((h) => {
+                                const estadoActual = estadoSeleccionado[h.id] || "total";
+                                return (
+                                    <tr key={h.id}>
+                                        <td>{h.code}</td>
+                                        <td>{h.name}</td>
+                                        <td>
+                                            <Select
+                                                id={`estado-${h.id}`}
+                                                name={`estado-${h.id}`}
+                                                value={estadoActual}
+                                                opciones={[{ valor: "total", etiqueta: "Total" }, 
+                                                            { valor: "bueno", etiqueta: "Bueno" }, 
+                                                            { valor: "regular", etiqueta: "Regular" }, 
+                                                            { valor: "malo", etiqueta: "Malo" }]}
+                                                onChange={(e) => cambiarEstadoSeleccionado(h.id, e.target.value)}
+                                            />
+                                        </td>
+                                        <td>
+                                            {obtenerCantidadSegunEstado(h, estadoActual)}
+                                        </td>
+                                        <td>{h.ubicacion.name}</td>
+                                        <td>{h.categoria?.name || "Sin categoría"}</td>
+                                        <td>{h.observations}</td>
+                                        <td>
+                                            <div className="btn-container__acciones">
+                                                <BotonAccion
+                                                    clase="btn-editar"
+                                                    icono={editarIcono}
+                                                    iconoDark={editarIconoDark}
+                                                    onClick={() => handleAbrirEditar(h)}
+                                                    titulo="Editar herramienta"
+                                                />
+                                                <BotonAccion
+                                                    clase="btn-borrar"
+                                                    icono={borrarIcono}
+                                                    onClick={() => handleEliminar(h.id)}
+                                                    titulo="Eliminar herramienta"
+                                                />
+                                            </div>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        ) : (
+                            <tr>
+                                <td colSpan="8" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay herramientas no consumibles registradas"}
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>

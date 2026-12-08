@@ -208,10 +208,10 @@ function RegistrosMaquina() {
                     <tbody>
                         {datosPagina.length === 0 ? (
                             <tr>
-                                <td colSpan="3">
-                                    {registros.length === 0
-                                        ? "Todavía no hay registros guardados."
-                                        : "No se encontraron registros con esos criterios."}
+                                <td colSpan="3" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay registros guardados"}
                                 </td>
                             </tr>
                         ) : (

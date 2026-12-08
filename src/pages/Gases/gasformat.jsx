@@ -579,7 +579,9 @@ export function FormatoGases() {
                         ) : (
                             <tr>
                                 <td colSpan="10" style={{ textAlign: "center" }}>
-                                    {detalles.length ? "No se encontraron resultados" : "No hay ubicaciones en este formato"}
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay ubicaciones registradas en este formato"}
                                 </td>
                             </tr>
                         )}

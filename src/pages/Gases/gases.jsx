@@ -19,6 +19,13 @@ import pdfIcon from "../../assets/icons/pdf.svg";
 import pdfIconDark from "../../assets/icons/pdf2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 
+const obtenerFechaLocalHoy = () => {
+    const hoy = new Date();
+    const anio = hoy.getFullYear();
+    const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+    const dia = String(hoy.getDate()).padStart(2, "0");
+    return `${anio}-${mes}-${dia}`;
+};
 
 function RangoFormModal({ tipo, onCancel, onSuccess, mediciones }) {
     const [formData, setFormData] = useState({ fecha_inicio: '', fecha_fin: '' });
@@ -114,6 +121,10 @@ function Gases() {
     const [cargando, setCargando] = useState(true);
     const [showRangoModal, setShowRangoModal] = useState(null);
 
+    const fechaHoy = obtenerFechaLocalHoy();
+    const yaExisteMedicionHoy = mediciones.some(
+        (m) => String(m.measurement_date || "").slice(0, 10) === fechaHoy
+    );
     const { busqueda, setBusqueda, rangoFecha, setRangoFecha, itemsFiltrados: medicionesFiltradas } = useSearch(
         mediciones,
         ['id', 'measurement_date', 'measurement_time'],
@@ -254,7 +265,9 @@ function Gases() {
                         ) : (
                             <tr>
                                 <td colSpan="4" style={{ textAlign: "center" }}>
-                                    {busqueda || rangoFecha ? "No se encontraron resultados" : "No hay mediciones registradas"}
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay mediciones registradas"}
                                 </td>
                             </tr>
                         )}
@@ -268,7 +281,12 @@ function Gases() {
                         img={agregarIcon}
                         texto="Nueva Medición"
                         onClick={handleCrear}
-                        titulo="Registrar nueva medición de gases"
+                        disabled={yaExisteMedicionHoy}
+                        titulo={
+                            yaExisteMedicionHoy
+                                ? "Ya existe una medición registrada para hoy"
+                                : "Registrar nueva medición de gases"
+                        }
                     />
 
                       <BotonLink

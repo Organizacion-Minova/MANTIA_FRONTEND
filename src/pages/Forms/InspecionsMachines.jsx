@@ -116,8 +116,14 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
                         </tr>
                     </thead>
                     <tbody>
-                        {itemsFiltrados.length === 0 ? (
-                            <tr><td colSpan="4">No hay máquinas para mostrar.</td></tr>
+                        {datosPagina.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay máquinas registradas"}
+                                </td>
+                            </tr>
                         ) : (
                             datosPagina.map((m) => (
                                 <tr key={m.id}>

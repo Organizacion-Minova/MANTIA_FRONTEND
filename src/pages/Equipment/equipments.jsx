@@ -744,41 +744,51 @@ function EquiposConsumibles(){
                     </tr>
                 </thead>
                 <tbody>
-                    {datosPagina.map((e) => (
-                    <tr key={e.id}>
-                        <td>{e.code}</td>
-                        <td>{e.name}</td>
-                        <td>{e.serial_number}</td>
-                        <td>{e.responsible}</td>
-                        <td>{e.brand}</td>
-                        <td>{e.ubicacion.name}</td>
-                        <td>{e.status}</td>
-                        <td>
-                            <div className="btn-container__acciones">
-                                <BotonLink
-                                    link={`/equipment/cardequipment/${e.id}`}
-                                    clase="btn-editar"
-                                    imgDark={verIconoDark}
-                                    img={verIcono}
-                                    titulo="Ver detalles del equipo"
-                                />
-                                <BotonAccion
-                                    clase="btn-editar"
-                                    icono={editarIcono}
-                                    iconoDark={editarIconoDark}
-                                    onClick={()=>handleAbrirEditar(e)}
-                                    titulo="Editar equipo"
-                                />
-                                <BotonAccion
-                                    clase="btn-borrar"
-                                    icono={borrarIcono}
-                                    onClick={() => handleEliminar(e.id)}
-                                    titulo="Eliminar equipo"
-                                />
-                            </div>
-                        </td>
-                    </tr>
-                    ))}
+                    {datosPagina.length > 0 ? (
+                        datosPagina.map((e) => (
+                            <tr key={e.id}>
+                                <td>{e.code}</td>
+                                <td>{e.name}</td>
+                                <td>{e.serial_number}</td>
+                                <td>{e.responsible}</td>
+                                <td>{e.brand}</td>
+                                <td>{e.ubicacion.name}</td>
+                                <td>{e.status}</td>
+                                <td>
+                                    <div className="btn-container__acciones">
+                                        <BotonLink
+                                            link={`/equipment/cardequipment/${e.id}`}
+                                            clase="btn-editar"
+                                            imgDark={verIconoDark}
+                                            img={verIcono}
+                                            titulo="Ver detalles del equipo"
+                                        />
+                                        <BotonAccion
+                                            clase="btn-editar"
+                                            icono={editarIcono}
+                                            iconoDark={editarIconoDark}
+                                            onClick={() => handleAbrirEditar(e)}
+                                            titulo="Editar equipo"
+                                        />
+                                        <BotonAccion
+                                            clase="btn-borrar"
+                                            icono={borrarIcono}
+                                            onClick={() => handleEliminar(e.id)}
+                                            titulo="Eliminar equipo"
+                                        />
+                                    </div>
+                                </td>
+                            </tr>
+                        ))
+                    ) : (
+                        <tr>
+                            <td colSpan="8" style={{ textAlign: "center" }}>
+                                {hayFiltros
+                                    ? "No se encontraron resultados para tu búsqueda o filtros"
+                                    : "No hay equipos consumibles registrados"}
+                            </td>
+                        </tr>
+                    )}
                 </tbody>
             </table>
             </div>

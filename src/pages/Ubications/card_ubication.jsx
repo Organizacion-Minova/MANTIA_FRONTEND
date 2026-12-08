@@ -817,8 +817,8 @@ export function CardUbication() {
                             filas={filas}
                             vacio={
                                 hayFiltros
-                                    ? "No se encontraron resultados"
-                                    : "Esta ubicación no tiene elementos"
+                                    ? "No se encontraron resultados para tu búsqueda o filtros"
+                                    : "No hay elementos registrados en esta ubicación"
                             }
                             reiniciar={claveFiltros}
                             acciones={

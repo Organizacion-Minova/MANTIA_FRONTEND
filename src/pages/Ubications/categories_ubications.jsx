@@ -359,7 +359,9 @@ function CategoriasUbicacion() {
                         ) : (
                             <tr>
                                 <td colSpan="4" style={{ textAlign: "center" }}>
-                                    {busqueda ? "No se encontraron resultados" : "No hay categorías registradas"}
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay categorías de ubicaciones registradas"}
                                 </td>
                             </tr>
                         )}
