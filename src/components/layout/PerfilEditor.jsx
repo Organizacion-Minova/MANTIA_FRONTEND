@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Boton } from "../common/Button";
-import { Form, Text, Select } from "../common/forms";
+import { Form, Text, Select, Dropzone } from "../common/forms";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { actualizarPerfil, cambiarPassword } from "../../api/profile";
@@ -25,6 +25,8 @@ const TIPOS_DOCUMENTO = [
 ];
 
 const TAMANO_SALIDA = 400; // la foto guardada queda de 400 x 400 px
+const TIPOS_FIRMA = ["image/png", "image/jpeg"];
+const PESO_MAXIMO_FIRMA = 2 * 1024 * 1024;
 
 // Tamaño de la imagen dentro del círculo: siempre lo cubre por completo (como "cover").
 function geometria(nat, lado, zoom) {
@@ -43,7 +45,8 @@ function limitar(desplazamiento, g, lado) {
 }
 
 function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
-    const { usuario, cargarUsuarioActual } = useAuth();
+    const { usuario, cargarUsuarioActual, tienePermiso } = useAuth();
+    const puedeFirmar = tienePermiso("inspection.create") || tienePermiso("inspection.update");
     const { advertencia } = useToast();
 
     const [cambiandoContrasena, setCambiandoContrasena] = useState(vistaInicial === "password");
@@ -189,6 +192,14 @@ function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
                 datos.append("remove_photo", "1");
             }
 
+            if (puedeFirmar) {
+                if (archivoFirma) {
+                    datos.append("signature", archivoFirma);
+                } else if (quitarFirma) {
+                    datos.append("remove_signature", "1");
+                }
+            }
+
             await actualizarPerfil(datos);
             await cargarUsuarioActual();
             onCerrar();
@@ -238,6 +249,46 @@ function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
     };
 
     const nombreCompleto = `${nombre} ${apellido}`.trim();
+
+    const [archivoFirma, setArchivoFirma] = useState(null);
+    const [previewFirma, setPreviewFirma] = useState("");
+    const [quitarFirma, setQuitarFirma] = useState(false);
+
+    useEffect(() => {
+        return () => {
+            if (previewFirma) URL.revokeObjectURL(previewFirma);
+        };
+    }, [previewFirma]);
+
+    const firmaGuardada = quitarFirma ? null : usuario?.signature_url;
+    const vistaFirma = previewFirma || firmaGuardada || "";
+
+    const alElegirFirma = (e) => {
+        const elegido = e.target?.files?.[0] || e.dataTransfer?.files?.[0];
+        if (e.target) e.target.value = "";
+        if (!elegido) return;
+
+        if (!TIPOS_FIRMA.includes(elegido.type)) {
+            advertencia("La firma debe ser una imagen PNG o JPG.", "Archivo no válido");
+            return;
+        }
+        if (elegido.size > PESO_MAXIMO_FIRMA) {
+            advertencia("La firma no puede superar los 2 MB.", "Imagen muy pesada");
+            return;
+        }
+
+        if (previewFirma) URL.revokeObjectURL(previewFirma);
+        setArchivoFirma(elegido);
+        setPreviewFirma(URL.createObjectURL(elegido));
+        setQuitarFirma(false);
+    };
+
+    const quitarFirmaActual = () => {
+        if (previewFirma) URL.revokeObjectURL(previewFirma);
+        setArchivoFirma(null);
+        setPreviewFirma("");
+        setQuitarFirma(true);
+    };
 
     return (
         <>
@@ -361,6 +412,23 @@ function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
                     <div className="col-span-6">
                         <Text label="Correo electrónico:" id="perfil-correo" name="perfil-correo" value={usuario?.email ?? ""} onChange={() => {}} disabled />
                     </div>
+                    {puedeFirmar && (
+                    <div className="col-span-6">
+                        <Dropzone
+                            label="Firma (opcional):"
+                            id="perfil-firma"
+                            name="perfil-firma"
+                            accept="image/png,image/jpeg"
+                            ayuda="PNG o JPG, hasta 2 MB"
+                            preview={vistaFirma}
+                            previewAlt="Vista previa de tu firma"
+                            previewLabel={archivoFirma?.name || "Firma guardada"}
+                            onChange={alElegirFirma}
+                            onFileDrop={alElegirFirma}
+                            onRemove={vistaFirma ? quitarFirmaActual : undefined}
+                        />
+                    </div>
+                )}
         </Form>
         {cambiandoContrasena && (
             <Form

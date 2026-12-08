@@ -11,6 +11,7 @@ import { useConfirm } from "../../context/ConfirmContext.jsx";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { validarGroserias } from "../../components/common/Validations";
 import { exportarGasExcelUnitario, exportarGasPdfUnitario } from "../../api/gasMeasurement";
+import api from "../../api/axios";
 import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
@@ -55,18 +56,18 @@ const eliminarBorrador = (usuarioId, detalleId) => {
 
 const diligenciada = (detalle) => {
     if (!detalle) return false;
-        const gasesCompletos = gases.every((g) => {
+    const gasesCompletos = gases.every((g) => {
         const val = detalle[g.key];
         return val !== null && val !== undefined && String(val).trim() !== "";
     });
 
-    const responsableCompleto = detalle.responsible_name !== null && 
-                                detalle.responsible_name !== undefined && 
-                                String(detalle.responsible_name).trim() !== "";
+    const responsableCompleto = detalle.responsible_name !== null &&
+        detalle.responsible_name !== undefined &&
+        String(detalle.responsible_name).trim() !== "";
 
-    const observacionCompleta = detalle.observation !== null && 
-                                detalle.observation !== undefined && 
-                                String(detalle.observation).trim() !== "";
+    const observacionCompleta = detalle.observation !== null &&
+        detalle.observation !== undefined &&
+        String(detalle.observation).trim() !== "";
 
     return gasesCompletos && responsableCompleto && observacionCompleta;
 };
@@ -85,6 +86,29 @@ const camposFaltantes = (medicion) => {
 
 const tipos_firma = ['image/png', 'image/jpeg', 'image/webp'];
 const peso_maximo_firma = 2 * 1024 * 1024;
+
+function leerArchivoDataUrl(archivo) {
+    return new Promise((resolve, reject) => {
+        const lector = new FileReader();
+        lector.onload = () => resolve(lector.result);
+        lector.onerror = () => reject(new Error("No se pudo leer la imagen de la firma."));
+        lector.readAsDataURL(archivo);
+    });
+}
+
+async function obtenerDataUrlFirmaPerfil() {
+    const resp = await api.get("/api/profile/signature", {
+        responseType: "blob",
+    });
+    const blob = resp.data;
+    if (!tipos_firma.includes(blob.type)) {
+        throw new Error("La firma del perfil debe ser una imagen PNG, JPG o WEBP.");
+    }
+    if (blob.size > peso_maximo_firma) {
+        throw new Error("La firma del perfil es demasiado pesada (máx. 2 MB).");
+    }
+    return leerArchivoDataUrl(blob);
+}
 
 const validar = (datos) => {
     for (const g of gases) {
@@ -256,6 +280,22 @@ export function FormatoGases() {
     const [medicion, setMedicion] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [detalleEditar, setDetalleEditar] = useState(null);
+    const [firmandoCampo, setFirmandoCampo] = useState(null);
+
+    const rolesUsuario = usuario?.roles?.map((r) => (typeof r === "string" ? r : r.name)) || [];
+    const esPrivilegiado =
+        rolesUsuario.includes("Jefe de mina") || rolesUsuario.includes("Superadministrador");
+    const esLiderSst = rolesUsuario.some((rol) =>
+        /sst/i.test(rol)
+    );
+
+    const puedeGestionarFirmaCampo = (campo) => {
+        if (!medicion) return false;
+        if (esPrivilegiado) return true;
+        if (campo === "chief_signature") return rolesUsuario.includes("Jefe de mina");
+        if (campo === "sst_signature") return esLiderSst;
+        return false;
+    };
 
     const detalles = useMemo(
         () => (medicion?.detail || []).map((d) => ({ ...d, ubicacion: d.location?.name })),
@@ -308,10 +348,8 @@ export function FormatoGases() {
 
     const handleHora = (e) => guardarCabecera({ measurement_time: e.target.value || null });
 
-    const handleFirma = (campo) => (e) => {
-        const archivo = e.target.files[0];
-        e.target.value = '';
-        if (!archivo) return;
+    const aplicarArchivoFirma = async (campo, archivo) => {
+        if (!archivo || !puedeGestionarFirmaCampo(campo)) return;
         if (!tipos_firma.includes(archivo.type)) {
             advertencia("La firma debe ser una imagen PNG, JPG o WEBP.");
             return;
@@ -320,9 +358,41 @@ export function FormatoGases() {
             advertencia("La firma es demasiado pesada (máx. 2 MB).");
             return;
         }
-        const lector = new FileReader();
-        lector.onload = () => guardarCabecera({ [campo]: lector.result });
-        lector.readAsDataURL(archivo);
+        try {
+            const dataUrl = await leerArchivoDataUrl(archivo);
+            await guardarCabecera({ [campo]: dataUrl });
+        } catch {
+            advertencia("No se pudo leer la imagen de la firma.");
+        }
+    };
+
+    const handleFirma = (campo) => (e) => {
+        const archivo = e.target?.files?.[0];
+        if (e.target) e.target.value = '';
+        aplicarArchivoFirma(campo, archivo);
+    };
+
+    const handleSoltarFirma = (campo) => (e) => {
+        const archivo = e.dataTransfer?.files?.[0];
+        aplicarArchivoFirma(campo, archivo);
+    };
+
+    const handleQuitarFirma = (campo) => () => {
+        if (!puedeGestionarFirmaCampo(campo)) return;
+        guardarCabecera({ [campo]: null });
+    };
+
+    const handleFirmarPerfil = (campo) => async () => {
+        if (!usuario?.signature_url || firmandoCampo || !puedeGestionarFirmaCampo(campo)) return;
+        setFirmandoCampo(campo);
+        try {
+            const dataUrl = await obtenerDataUrlFirmaPerfil();
+            await guardarCabecera({ [campo]: dataUrl });
+        } catch (err) {
+            advertencia(err?.message || "No se pudo cargar tu firma de perfil.");
+        } finally {
+            setFirmandoCampo(null);
+        }
     };
 
     const [anio, mes, dia] = useMemo(() => {
@@ -340,6 +410,52 @@ export function FormatoGases() {
         { valor: "", etiqueta: "Todos los responsables" },
         ...[...new Set(detalles.map((d) => d.responsible_name).filter(Boolean))].map((r) => ({ valor: r, etiqueta: r }))
     ];
+
+    const renderBloqueFirma = (campo, label, previewLabel) => {
+        const editable = puedeGestionarFirmaCampo(campo);
+        const preview = medicion?.[campo] || "";
+
+        return (
+            <>
+                <div
+                    style={
+                        editable
+                            ? undefined
+                            : { pointerEvents: "none", opacity: 0.7 }
+                    }
+                >
+                    <Dropzone
+                        label={label}
+                        id={campo === "chief_signature" ? "firmaJefeMina" : "firmaResponsable"}
+                        name={campo === "chief_signature" ? "firmaJefeMina" : "firmaResponsable"}
+                        ayuda="Formatos de imagen, hasta 2 MB"
+                        accept="image/png,image/jpeg,image/webp"
+                        preview={preview}
+                        previewLabel={previewLabel}
+                        onChange={editable ? handleFirma(campo) : undefined}
+                        onFileDrop={editable ? handleSoltarFirma(campo) : undefined}
+                        onRemove={editable && preview ? handleQuitarFirma(campo) : undefined}
+                    />
+                </div>
+
+                {editable && usuario?.signature_url && !preview && (
+                    <div
+                        className="btn-container"
+                        style={{ justifyContent: "flex-start", marginTop: "0.75rem" }}
+                    >
+                        <Boton
+                            clase="btn-2"
+                            icono="fa-solid fa-file-signature"
+                            texto={firmandoCampo === campo ? "Firmando..." : "Firmar"}
+                            onClick={handleFirmarPerfil(campo)}
+                            loading={firmandoCampo === campo}
+                            titulo="Firmar con la firma guardada en tu perfil"
+                        />
+                    </div>
+                )}
+            </>
+        );
+    };
 
     if (cargando) return <SkeletonsFormatTables type="gas" />;
     return (
@@ -490,36 +606,14 @@ export function FormatoGases() {
                             <th>1</th>
                             <th>0.2</th>
                         </tr>
-                        
+
                         <tr>
-                           
                             <td colSpan="6">
-                                <Dropzone
-                                    label="FIRMA DE JEFE DE MINA:"
-                                    id="firmaJefeMina"
-                                    name="firmaJefeMina"
-                                    ayuda="Formatos de imagen, hasta 2 MB"
-                                    accept="image/png,image/jpeg,image/webp"
-                                    preview={medicion?.chief_signature || ""}
-                                    previewLabel="Firma Jefe"
-                                    onChange={handleFirma('chief_signature')}
-                                    onRemove={() => guardarCabecera({ chief_signature: null })}
-                                />
+                                {renderBloqueFirma("chief_signature", "FIRMA DE JEFE DE MINA:", "Firma Jefe")}
                             </td>
                             <td colSpan="5">
-                                <Dropzone
-                                    label="Vo. Bo. LÍDER SST:"
-                                    id="firmaResponsable"
-                                    name="firmaResponsable"
-                                    ayuda="Formatos de imagen, hasta 2 MB"
-                                    accept="image/png,image/jpeg,image/webp"
-                                    preview={medicion?.sst_signature || ""}
-                                    previewLabel="Firma SST"
-                                    onChange={handleFirma('sst_signature')}
-                                    onRemove={() => guardarCabecera({ sst_signature: null })}
-                                />
-                            </td> 
-                           
+                                {renderBloqueFirma("sst_signature", "Vo. Bo. LÍDER SST:", "Firma SST")}
+                            </td>
                         </tr>
                     </tbody>
                 </table>
