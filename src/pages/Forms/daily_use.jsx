@@ -597,10 +597,10 @@ export function UsoDiario( titulo='Mantia uso diario'){
                             ))}
                             {maquinasFiltradas.length === 0 && (
                                 <tr>
-                                    <td colSpan="4">
+                                    <td colSpan="4" style={{ textAlign: "center" }}>
                                         {maquinas.length === 0
-                                            ? "No hay máquinas registradas."
-                                            : "No se encontraron máquinas con esos filtros."}
+                                            ? "No hay máquinas registradas"
+                                            : "No se encontraron resultados para tu búsqueda o filtros"}
                                     </td>
                                 </tr>
                             )}
@@ -679,8 +679,9 @@ export function UsoDiario( titulo='Mantia uso diario'){
                             <th>Observaciones</th>
                             <th>Acciones</th>
                         </tr>
-                            {datosPagina.map((r)=>(
-                                <tr>
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((r) => (
+                                <tr key={r.id}>
                                     <td>{r.date}</td>
                                     <td>{r.operating_status}</td>
                                     <td>{r.operation_start}</td>
@@ -693,7 +694,7 @@ export function UsoDiario( titulo='Mantia uso diario'){
                                                 clase="btn-editar"
                                                 icono={editarIcono}
                                                 iconoDark={editarIconoDark}
-                                                onClick={()=>handleAbrirEditar(r)}
+                                                onClick={() => handleAbrirEditar(r)}
                                                 titulo="Editar registro"
                                             />
                                             <BotonAccion
@@ -704,8 +705,17 @@ export function UsoDiario( titulo='Mantia uso diario'){
                                             />
                                         </div>
                                     </td>
-                                </tr> 
-                            ))}
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="7" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay registros de uso diario para esta máquina"}
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>

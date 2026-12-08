@@ -766,3 +766,15 @@ gap: 0.75rem;
     font-family: "Font Awesome 6 Free";
     font-weight: 900;
 }
+
+button:disabled,
+button:disabled:hover {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    transition: none;
+}
+
+button:not(:disabled):hover {
+    cursor: pointer;
+}

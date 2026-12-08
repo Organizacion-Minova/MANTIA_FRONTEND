@@ -341,7 +341,7 @@ function Alertas() {
                             <tr>
                                 <td colSpan="7" style={{ textAlign: "center" }}>
                                     {hayFiltros
-                                        ? "No se encontraron resultados"
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
                                         : "No hay alertas registradas"}
                                 </td>
                             </tr>

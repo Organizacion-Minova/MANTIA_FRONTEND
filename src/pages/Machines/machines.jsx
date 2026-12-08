@@ -748,41 +748,51 @@ function Maquinas(){
                         </tr>
                     </thead>
                     <tbody>
-                        {datosPagina.map((m) => (
-                            <tr key={m.id}>
-                                <td>{m.code}</td>
-                                <td>{m.name}</td>
-                                <td>{m.serial_number}</td>
-                                <td>{m.category_maquina?.name||""}</td>
-                                <td>{m.brand}</td>
-                                <td>{m.ubicacion?.name||""}</td>
-                                <td>{m.status}</td>
-                                <td>
-                                <div className="btn-container__acciones">
-                                <BotonLink
-                                    link={`/machines/cardmachine/${m.id}`}
-                                    clase="btn-editar"
-                                    imgDark={verIconoDark}
-                                    img={verIcono}
-                                    titulo="Ver detalles de la máquina"
-                                />
-                                <BotonAccion
-                                    clase="btn-editar"
-                                    icono={editarIcono}
-                                    iconoDark={editarIconoDark}
-                                    onClick={()=>handleAbrirEditar(m)}
-                                    titulo="Editar máquina"
-                                />
-                                <BotonAccion
-                                    clase="btn-borrar"
-                                    icono={borrarIcono}
-                                    onClick={() => handleEliminar(m.id)}
-                                    titulo="Eliminar equipo"
-                                />
-                                </div>
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((m) => (
+                                <tr key={m.id}>
+                                    <td>{m.code}</td>
+                                    <td>{m.name}</td>
+                                    <td>{m.serial_number}</td>
+                                    <td>{m.category_maquina?.name || ""}</td>
+                                    <td>{m.brand}</td>
+                                    <td>{m.ubicacion?.name || ""}</td>
+                                    <td>{m.status}</td>
+                                    <td>
+                                        <div className="btn-container__acciones">
+                                            <BotonLink
+                                                link={`/machines/cardmachine/${m.id}`}
+                                                clase="btn-editar"
+                                                imgDark={verIconoDark}
+                                                img={verIcono}
+                                                titulo="Ver detalles de la máquina"
+                                            />
+                                            <BotonAccion
+                                                clase="btn-editar"
+                                                icono={editarIcono}
+                                                iconoDark={editarIconoDark}
+                                                onClick={() => handleAbrirEditar(m)}
+                                                titulo="Editar máquina"
+                                            />
+                                            <BotonAccion
+                                                clase="btn-borrar"
+                                                icono={borrarIcono}
+                                                onClick={() => handleEliminar(m.id)}
+                                                titulo="Eliminar máquina"
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="8" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay máquinas registradas"}
                                 </td>
                             </tr>
-                        ))}
+                        )}
                     </tbody>
                 </table>
             </div>

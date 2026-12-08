@@ -189,8 +189,14 @@ function RegistrosInspeccion() {
                         </tr>
                     </thead>
                     <tbody>
-                        {registros.length === 0 ? (
-                            <tr><td colSpan="4">Todavía no hay inspecciones guardadas.</td></tr>
+                        {datosPagina.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay inspecciones guardadas"}
+                                </td>
+                            </tr>
                         ) : (
                             datosPagina.map((r) => (
                                 <tr key={r.id}>

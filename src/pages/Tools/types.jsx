@@ -457,32 +457,42 @@ export function Consumibles(){
                              <th>Acciones</th>
                          </tr>
                      </thead>
-                     <tbody>
-                        {datosPagina.map((cat) =>(
-                         <tr key={cat.id}>
-                            <td>{cat.name}</td>
-                            <td>{cat.description}</td>
-                            <td>{cat.status}</td>                           
-                            <td>
-                                <div className="btn-container__acciones">
-                                <BotonAccion
-                                    clase="btn-editar"
-                                    icono={editarIcono}
-                                    iconoDark={editarIconoDark}
-                                    onClick={() => handleAbrirEditar(cat)}
-                                    titulo="Editar categoría consumible"
-                                />
-                                <BotonAccion
-                                    clase="btn-borrar"
-                                    icono={borrarIcono}
-                                    onClick={() => handleEliminar(cat.id)}
-                                    titulo="Eliminar categoría consumible"
-                                />
-                                </div>
-                            </td>
-                         </tr>
-                         ))}
-                     </tbody>
+                    <tbody>
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((cat) => (
+                                <tr key={cat.id}>
+                                    <td>{cat.name}</td>
+                                    <td>{cat.description}</td>
+                                    <td>{cat.status}</td>
+                                    <td>
+                                        <div className="btn-container__acciones">
+                                            <BotonAccion
+                                                clase="btn-editar"
+                                                icono={editarIcono}
+                                                iconoDark={editarIconoDark}
+                                                onClick={() => handleAbrirEditar(cat)}
+                                                titulo="Editar categoría consumible"
+                                            />
+                                            <BotonAccion
+                                                clase="btn-borrar"
+                                                icono={borrarIcono}
+                                                onClick={() => handleEliminar(cat.id)}
+                                                titulo="Eliminar categoría consumible"
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay categorías de herramientas consumibles registradas"}
+                                </td>
+                            </tr>
+                        )}
+                    </tbody>
                 </table>
             </div>
             <div className="btn-container-page">
@@ -646,30 +656,40 @@ export function No_Consumibles(){
                         </tr>
                     </thead>
                     <tbody>
-                        {datosPagina.map((cat) =>(
-                         <tr key={cat.id}>
-                            <td>{cat.name}</td>
-                            <td>{cat.description}</td>
-                            <td>{cat.status}</td>
-                            <td>
-                                <div className="btn-container__acciones">
-                                    <BotonAccion
-                                        clase="btn-editar"
-                                        icono={editarIcono}
-                                        iconoDark={editarIconoDark}
-                                        onClick={() => handleAbrirEditar(cat)}
-                                        titulo="Editar categoría consumible"
-                                    />
-                                    <BotonAccion
-                                        clase="btn-borrar"
-                                        icono={borrarIcono}
-                                        onClick={() => handleEliminar(cat.id)}
-                                        titulo="Eliminar categoría consumible"
-                                    />
-                                </div>
-                            </td>
-                         </tr>
-                         ))}
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((cat) => (
+                                <tr key={cat.id}>
+                                    <td>{cat.name}</td>
+                                    <td>{cat.description}</td>
+                                    <td>{cat.status}</td>
+                                    <td>
+                                        <div className="btn-container__acciones">
+                                            <BotonAccion
+                                                clase="btn-editar"
+                                                icono={editarIcono}
+                                                iconoDark={editarIconoDark}
+                                                onClick={() => handleAbrirEditar(cat)}
+                                                titulo="Editar categoría no consumible"
+                                            />
+                                            <BotonAccion
+                                                clase="btn-borrar"
+                                                icono={borrarIcono}
+                                                onClick={() => handleEliminar(cat.id)}
+                                                titulo="Eliminar categoría no consumible"
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay categorías de herramientas no consumibles registradas"}
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
             </div>
