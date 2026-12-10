@@ -76,6 +76,10 @@
     justify-content: center;
   }
 
+  .ubicacion-seccion__exportar {
+    width: 100%;
+  }
+
   .ubicacion-seccion__acciones {
     margin-left: 0;
   }

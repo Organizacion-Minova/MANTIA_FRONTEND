@@ -2,16 +2,13 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { PageWelcome } from "../../components/common/welcome"; 
-import { Boton, BotonLink } from "../../components/common/Button";
+import { BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { GetEquipmentById } from "../../api/Equipmentsapi";
 import api from "../../api/axios";
 import SkeletonCardElement from "../../components/common/skeletons/SkeletonCardElement";
 import imagenPorDefecto from "../../assets/img/Mantia - logo.png";
 import inspeccionIcon from "../../assets/icons/inspeccion.svg"
-import excelIcon from "../../assets/icons/excel.svg"
-import pdfIcon from "../../assets/icons/pdf.svg"
-import excelIcon2 from "../../assets/icons/excel2.svg"
-import pdfIcon2 from "../../assets/icons/pdf2.svg"
 import izquierdaIcon from"../../assets/icons/flecha-izquierda.svg"
 import izquierdaIcon2 from"../../assets/icons/flecha-izquierda2.svg"
 import { exportarFichaTecnicaEquipoExcelUnitario, exportarFichaTecnicaEquipoPdfUnitario } from "../../api/Equipmentsapi";
@@ -148,31 +145,6 @@ export function CardEquipment() {
 
             </section>
                 <div className="btn-container">
-                    {tienePermiso("inspection.view") && (
-                    <BotonLink
-                        link={`/equipment/cardequipment/${id}/inspection`}
-                        clase="btn-azul"
-                        img={inspeccionIcon}
-                        texto="Inspección"
-                        titulo="Ir a la inspección del equipo"
-                    />
-                    )}
-                    <Boton
-                        clase="btn-3"
-                        img={excelIcon}
-                        imgDark={excelIcon2}
-                        texto="Exportar Excel"
-                        onClick={() => exportarFichaTecnicaEquipoExcelUnitario(equipo.id, equipo.name)}
-                        titulo="Exportar ficha técnica en un archivo de Excel"
-                    />
-                    <Boton
-                        clase="btn-3"
-                        img={pdfIcon}
-                        imgDark={pdfIcon2}
-                        texto="Exportar PDF"
-                        onClick={() => exportarFichaTecnicaEquipoPdfUnitario(equipo.id, equipo.name)}
-                        titulo="Exportar ficha técnica en un archivo PDF"
-                    />
                     <div className="footer-btns">
                         <BotonLink
                             link={equipo.category === "Consumible" ? "/equipment/consumables" : "/equipment/noconsumables"}
@@ -183,6 +155,31 @@ export function CardEquipment() {
                             titulo={`Regresar a la lista de equipos ${equipo.category === "Consumible" ? "consumibles" : "no consumibles"}`}
                         />
                     </div>
+                    {tienePermiso("inspection.view") && (
+                    <BotonLink
+                        link={`/equipment/cardequipment/${id}/inspection`}
+                        clase="btn-azul"
+                        img={inspeccionIcon}
+                        texto="Inspección"
+                        titulo="Ir a la inspección del equipo"
+                    />
+                    )}
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: () => exportarFichaTecnicaEquipoExcelUnitario(equipo.id, equipo.name),
+                                titulo: "Exportar ficha técnica en un archivo de Excel",
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar PDF",
+                                onClick: () => exportarFichaTecnicaEquipoPdfUnitario(equipo.id, equipo.name),
+                                titulo: "Exportar ficha técnica en un archivo PDF",
+                            },
+                        ]}
+                    />
                 </div>
 
         </div>
