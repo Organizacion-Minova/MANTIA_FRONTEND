@@ -100,7 +100,7 @@ export default function FooterPublic() {
         </div>
 
         <div className="mt-footer-col">
-          <h4>Términos y informacion</h4>
+          <h4>Términos e información</h4>
           <ul className="mt-footer-linklist">
             <li>
               <Link to="/terms" state={{ returnTo }}>Términos de uso</Link>

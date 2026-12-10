@@ -330,7 +330,7 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
                 console.error("Error de validación al guardar la máquina:", JSON.stringify(respuesta, null, 2));
                 advertencia(mensajeDeError(error, "Revisa los datos de la máquina."), "No se pudo guardar");
             } else {
-                console.error("Error al guardar la maquina:", respuesta || error.message);
+                console.error("Error al guardar la máquina:", respuesta || error.message);
                 peligro(mensajeDeError(error, "No se pudo guardar la máquina."), "No se pudo guardar");
             }
         }
@@ -366,7 +366,7 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
     return(
         <Form
             titulo={esEdicion?"Editar máquina":"Agregar nueva máquina"}
-            descripcion={esEdicion?"Ingrese los datos que desea editar":"Ingrese los datos de la nueva maquina"}
+            descripcion={esEdicion?"Ingrese los datos que desea editar":"Ingrese los datos de la nueva máquina"}
             onCancel={onCancel}
             onDiscard={!esEdicion && hayDatosIngresados ? handleDescartar : undefined}
             textoBoton="Guardar"
@@ -638,7 +638,7 @@ function Maquinas(){
                 setMaquina(data);
             })
             .catch((error) => {
-                console.error("Error al cargar las maquinas:", error);
+                console.error("Error al cargar las máquinas:", error);
 
             })
             .finally(() => setCargando(false));

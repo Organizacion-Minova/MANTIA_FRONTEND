@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Select, Dropzone } from '../../components/common/forms';
 import { obtenerMedicionPorId, actualizarDetalleGases, actualizarCabeceraGases } from "../../api/gasMeasurement";
@@ -15,10 +16,6 @@ import api from "../../api/axios";
 import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
-import excelIcon from "../../assets/icons/excel.svg";
-import excelIconDark from "../../assets/icons/excel2.svg";
-import pdfIcon from "../../assets/icons/pdf.svg";
-import pdfIconDark from "../../assets/icons/pdf2.svg";
 import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
@@ -621,22 +618,6 @@ export function FormatoGases() {
                 </table>
             </div>
             <div className="btn-container">
-                <Boton
-                    clase="btn-3"
-                    img={excelIcon}
-                    imgDark={excelIconDark}
-                    texto="Exportar Excel"
-                    onClick={() => exportarGasExcelUnitario(medicion.id, medicion.measurement_date)}
-                    titulo="Exportar en un archivo de Excel"
-                />
-                <Boton
-                    clase="btn-3"
-                    img={pdfIcon}
-                    imgDark={pdfIconDark}
-                    texto="Exportar PDF"
-                    onClick={() => exportarGasPdfUnitario(medicion.id, medicion.measurement_date)}
-                    titulo="Exportar en un archivo PDF"
-                />
                 <div className="footer-btns">
                     <BotonLink
                         link="/gases"
@@ -647,6 +628,22 @@ export function FormatoGases() {
                         titulo="Ir a la página de Medición de gases"
                     />
                 </div>
+                <ExportDropdown
+                    opciones={[
+                        {
+                            formato: "excel",
+                            texto: "Exportar Excel",
+                            onClick: () => exportarGasExcelUnitario(medicion.id, medicion.measurement_date),
+                            titulo: "Exportar en un archivo de Excel",
+                        },
+                        {
+                            formato: "pdf",
+                            texto: "Exportar PDF",
+                            onClick: () => exportarGasPdfUnitario(medicion.id, medicion.measurement_date),
+                            titulo: "Exportar en un archivo PDF",
+                        },
+                    ]}
+                />
             </div>
             {detalleEditar && (
                 <FormularioGases

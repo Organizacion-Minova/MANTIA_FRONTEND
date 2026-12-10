@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo } from "react";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Form, Date as InputDate, Select } from "../../components/common/forms";
 import { useSearch } from "../../hooks/useSearch";
@@ -20,10 +21,6 @@ import { mapearNotificacionBackend, rutaDeAlerta } from "../../utils/notificacio
 import verIcono from "../../assets/icons/ver.svg";
 import verIconoDark from "../../assets/icons/ver2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
-import excelIcon from "../../assets/icons/excel.svg"
-import pdfIcon from "../../assets/icons/pdf.svg"
-import excelIcon2 from "../../assets/icons/excel2.svg"
-import pdfIcon2 from "../../assets/icons/pdf2.svg"
 import marcarComoLeidaIconDark from "../../assets/icons/marcarcomoleidas.svg"
 import completarIcon from "../../assets/icons/confirmado.svg"
 import completarIconDark from "../../assets/icons/confirmado3.svg"
@@ -365,21 +362,21 @@ function Alertas() {
                         disabled={sinLeer === 0} 
                         titulo="Marcar todas las alertas como leídas" 
                     />
-                    <Boton 
-                        clase="btn-3" 
-                        img={excelIcon}
-                        imgDark={excelIcon2}
-                        texto="Exportar Excel"
-                        onClick={() => setShowRangoModal("excel")} 
-                        titulo="Exportar en un archivo de Excel" 
-                    />
-                    <Boton 
-                        clase="btn-3" 
-                        img={pdfIcon}
-                        imgDark={pdfIcon2}
-                        texto="Exportar PDF"
-                        onClick={() => setShowRangoModal("pdf")} 
-                        titulo="Exportar en un archivo PDF" 
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: () => setShowRangoModal("excel"),
+                                titulo: "Exportar en un archivo de Excel",
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar PDF",
+                                onClick: () => setShowRangoModal("pdf"),
+                                titulo: "Exportar en un archivo PDF",
+                            },
+                        ]}
                     />
                     
                 </div>

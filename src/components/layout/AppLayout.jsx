@@ -474,13 +474,13 @@ function AppLayout({ children }) {
                                             onClick={() => setFormatosMaquinasAbierto(!formatosMaquinasAbierto)}
                                         >
                                             <img className="sidebar__icon" src={inspeccionMaquinaIcon} alt="" aria-hidden="true" />
-                                            <span>Formatos Maquinas</span>
+                                            <span>Formatos Máquinas</span>
                                         </a>
                                         <ul className="submenu">
                                             <li>
                                                 <NavLink to="/inspections/machines" title="Ir al formato de inspección">
                                                     <img className="sidebar__icon" src={inspeccionIcon} alt="" aria-hidden="true" />
-                                                    <span>Inspeccion</span>
+                                                    <span>Inspección</span>
                                                 </NavLink>
                                             </li>
                                             {tienePermiso("daily-use.view") && (
@@ -514,7 +514,7 @@ function AppLayout({ children }) {
                                             <li>
                                                 <NavLink to="/inspections/equipment" title="Ir al formato de inspección">
                                                     <img className="sidebar__icon" src={inspeccionIcon} alt="" aria-hidden="true" />
-                                                    <span>Inspeccion</span>
+                                                    <span>Inspección</span>
                                                 </NavLink>
                                             </li>
                                         </ul>

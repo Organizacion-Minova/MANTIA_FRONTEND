@@ -1,7 +1,8 @@
 
 import { useState, useEffect, useMemo } from "react";
 import { useParams } from "react-router-dom";
-import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
+import { BotonAccion, BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
 import { useSearch } from "../../hooks/useSearch";
@@ -18,10 +19,6 @@ import verIcono from "../../assets/icons/ver.svg";
 import verIconoDark from "../../assets/icons/ver2.svg";
 import izquierdaIcon from"../../assets/icons/flecha-izquierda.svg"
 import izquierdaIcon2 from"../../assets/icons/flecha-izquierda2.svg"
-import excelIcon from "../../assets/icons/excel.svg"
-import pdfIcon from "../../assets/icons/pdf.svg"
-import excelIcon2 from "../../assets/icons/excel2.svg"
-import pdfIcon2 from "../../assets/icons/pdf2.svg"
 import "../../styles/Ubications/ubications.css";
 
 const CLASE_ESTADO = {
@@ -823,38 +820,28 @@ export function CardUbication() {
                             reiniciar={claveFiltros}
                             acciones={
                                 <div className="ubicacion-seccion__acciones">
-                                    <div className="ubicacion-seccion__exportar">
-                                        <Boton
-                                            clase="btn-3"
-                                            img={excelIcon}
-                                            imgDark={excelIcon2}
-                                            texto="Exportar Excel"
-                                            onClick={() =>
-                                                exportar(
-                                                    exportarInventarioUbicacionExcel
-                                                )
-                                            }
-                                            disabled={exportando}
-                                            titulo="Exportar inventario en un archivo de Excel"
-                                        />
-
-                                        <Boton
-                                            clase="btn-3"
-                                            img={pdfIcon}
-                                            imgDark={pdfIcon2}
-                                            texto="Exportar PDF"
-                                            onClick={() =>
-                                                exportar(
-                                                    exportarInventarioUbicacionPdf
-                                                )
-                                            }
-                                            disabled={exportando}
-                                            titulo="Exportar inventario en un archivo PDF"
-                                        />
-                                    </div>
-
                                     <div className="footer-btns">
                                         {botonRegresar}
+                                    </div>
+                                    <div className="ubicacion-seccion__exportar">
+                                        <ExportDropdown
+                                            opciones={[
+                                                {
+                                                    formato: "excel",
+                                                    texto: "Exportar Excel",
+                                                    onClick: () => exportar(exportarInventarioUbicacionExcel),
+                                                    disabled: exportando,
+                                                    titulo: "Exportar inventario en un archivo de Excel",
+                                                },
+                                                {
+                                                    formato: "pdf",
+                                                    texto: "Exportar PDF",
+                                                    onClick: () => exportar(exportarInventarioUbicacionPdf),
+                                                    disabled: exportando,
+                                                    titulo: "Exportar inventario en un archivo PDF",
+                                                },
+                                            ]}
+                                        />
                                     </div>
                                 </div>
                             }

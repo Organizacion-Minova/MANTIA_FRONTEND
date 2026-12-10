@@ -257,7 +257,7 @@ const Register = () => {
                             </div>
 
                             <div className="form-row">
-                                <div className="input-box">
+                                <div className="input-box password-box">
                                     <label htmlFor="password">
                                         Contraseña <span className="required-mark">*</span>
                                     </label>
@@ -273,10 +273,10 @@ const Register = () => {
                                         required
                                         {...propsError("password")}
                                     />
+                                    
                                     <ErrorCampo id="password-error" mensaje={errores.password} />
-                                    <RequisitosContrasena valor={formData.password} />
                                 </div>
-
+                                
                                 <div className="input-box password-box">
                                     <label htmlFor="confirmPassword">
                                         Confirmar contraseña <span className="required-mark">*</span>
@@ -302,9 +302,13 @@ const Register = () => {
                                      icono={showPassword ? ocultarIcono : verIcono}
                                      iconoDark={showPassword ? ocultarIconoDark : verIconoDark}
                                     />
-
+                                 
                                 </div>
+                                    <div className="input-box">
+                                        <RequisitosContrasena valor={formData.password} />
+                                     </div>
                             </div>
+
 
                             <div className="form-row">
                                 <div className="input-box">

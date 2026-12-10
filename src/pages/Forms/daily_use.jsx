@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { useLocation, useParams } from "react-router-dom";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome,Searcher } from "../../components/common/welcome";
 import { Form, Text, Textarea, Time, Select } from '../../components/common/forms';
 import { GetDailyUse, CreateDailyUse, DeleteDailyUse, UpdateDailyUse  } from "../../api/dailyuseapi";
@@ -19,10 +20,6 @@ import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
-import excelIcon from "../../assets/icons/excel.svg";
-import excelIconDark from "../../assets/icons/excel2.svg";
-import pdfIcon from "../../assets/icons/pdf.svg";
-import pdfIconDark from "../../assets/icons/pdf2.svg";
 import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
 import verIcono  from "../../assets/icons/ver.svg";
@@ -286,7 +283,7 @@ function Formulario({onCancel, onGuardado, registroEditar, usuarioId, maquinaIdF
                                 ? maquinasFormulario.map((machine) => ({ valor: machine.id, etiqueta: machine.name }))
                                 : [{ valor: maquinaIdFija, etiqueta: "Máquina seleccionada" }])
                             : [
-                                { valor: "", etiqueta: "Seleccione una maquina" },
+                                { valor: "", etiqueta: "Seleccione una máquina" },
                                 ...maquinasFormulario.map((machine) => ({ valor: machine.id, etiqueta: machine.name })),
                             ]),
                     ]}
@@ -730,28 +727,6 @@ export function UsoDiario( titulo='Mantia uso diario'){
             <div className="btn-container-page">
                 
                 <div className="btn-container">
-                    {puedeCrear && (
-                    <Boton
-                        clase="btn-azul"
-                        img={agregarIcon}
-                        texto="Nuevo Registro"
-                        onClick={handleAbrirCrear}
-                    />
-                    )}
-                    <Boton
-                        clase="btn-3"
-                        img={excelIcon}
-                        imgDark={excelIconDark}
-                        texto="Exportar Excel"
-                        onClick={handleExportarExcel}
-                    />
-                    <Boton
-                        clase="btn-3"
-                        img={pdfIcon}
-                        imgDark={pdfIconDark}
-                        texto="Exportar Pdf"
-                        onClick={handleExportarPdf}
-                    />
                     {maquinaIdFija && (
                         <div className="footer-btns">
                             <BotonLink
@@ -770,6 +745,28 @@ export function UsoDiario( titulo='Mantia uso diario'){
                             />
                         </div>
                     )}
+                    {puedeCrear && (
+                    <Boton
+                        clase="btn-azul"
+                        img={agregarIcon}
+                        texto="Nuevo Registro"
+                        onClick={handleAbrirCrear}
+                    />
+                    )}
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: handleExportarExcel,
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar Pdf",
+                                onClick: handleExportarPdf,
+                            },
+                        ]}
+                    />
                 </div>
                 <Paginacion
                     paginaActual={paginaActual}

@@ -357,7 +357,7 @@ function Ubicaciones() {
                     onChange={(e) => setBusqueda(e.target.value)}
                     elementosPorPagina={elementosPorPagina}
                     setElementosPorPagina={setElementosPorPagina}
-                    placeholder="Buscar por nombre, descripción, categoria o estado"
+                    placeholder="Buscar por nombre, descripción, categoría o estado"
                     filtrosAdicionales={
                         <>
                             <Select

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { BotonLink, BotonAccion, Boton } from "../../../components/common/Button";
+import { BotonLink, BotonAccion } from "../../../components/common/Button";
+import ExportDropdown from "../../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../../components/common/welcome";
 import { useSearch } from "../../../hooks/useSearch";
 import SkeletonTable from "../../../components/common/skeletons/SkeletonTable";
@@ -11,11 +12,7 @@ import { formatearFechaCorta } from "../../../components/common/Validations";
 import agregarIcon from "../../../assets/icons/agregar.svg";
 import izquierdaIcon from "../../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../../assets/icons/flecha-izquierda2.svg";
-import excelIcon from "../../../assets/icons/excel.svg";
-import excelIconDark from "../../../assets/icons/excel2.svg";
 import reestablecerFiltrosIcon from "../../../assets/icons/reestablecerFiltros.svg";
-import pdfIcon from "../../../assets/icons/pdf.svg";
-import pdfIconDark from "../../../assets/icons/pdf2.svg";
 import { useToast } from "../../../context/ToastContext.jsx";
 import { Form, Date as InputDate } from "../../../components/common/forms";
 import { exportarInspeccionMaquinaPdfRango, exportarInspeccionMaquinaExcelRango, exportarPreoperacionalMaquinaPdfRango, exportarPreoperacionalMaquinaExcelRango } from "../../../api/machinesapi";
@@ -240,29 +237,6 @@ function RegistrosMaquina() {
 
             <div className="btn-container-page">
                 <div className="btn-container">
-                    <BotonLink 
-                        link={rutaForm(id, kind, "/complete")} 
-                        clase="btn-azul"
-                        img={agregarIcon}
-                        texto="Nuevo registro" 
-                        titulo="Crear un nuevo registro"
-                    />
-                    <Boton
-                        clase="btn-3"
-                        img={excelIcon}
-                        imgDark={excelIconDark}
-                        texto="Exportar Excel"
-                        onClick={() => setShowRangoModal('excel')}
-                        titulo="Exportar en un archivo de Excel"
-                    />
-                    <Boton
-                        clase="btn-3"
-                        img={pdfIcon}
-                        imgDark={pdfIconDark}
-                        texto="Exportar PDF"
-                        onClick={() => setShowRangoModal('pdf')}
-                        titulo="Exportar en un archivo PDF"
-                    />
                     <div className="footer-btns">
                         <BotonLink 
                             link={rutaMaquina(id)} 
@@ -273,6 +247,29 @@ function RegistrosMaquina() {
                             titulo="Regresar a la máquina"
                         />
                     </div>
+                    <BotonLink 
+                        link={rutaForm(id, kind, "/complete")} 
+                        clase="btn-azul"
+                        img={agregarIcon}
+                        texto="Nuevo registro" 
+                        titulo="Crear un nuevo registro"
+                    />
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: () => setShowRangoModal("excel"),
+                                titulo: "Exportar en un archivo de Excel",
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar PDF",
+                                onClick: () => setShowRangoModal("pdf"),
+                                titulo: "Exportar en un archivo PDF",
+                            },
+                        ]}
+                    />
                 </div>
                 {showRangoModal && (
                     <RangoFormModal

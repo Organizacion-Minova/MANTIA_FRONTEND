@@ -5,6 +5,7 @@ import { useConfirm } from "../../context/ConfirmContext";
 import { useAuth } from "../../context/AuthContext.jsx";
 import { PageWelcome } from "../../components/common/welcome"; 
 import { Boton,BotonLink, BotonAccion } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { GetMachineById } from "../../api/machinesapi";
 import { GetMachineTools, GetConsumableTools, CreateMachineTool, UpdateMachineTool, DeleteMachineTool } from "../../api/machinesapi";
 import api from "../../api/axios";
@@ -20,10 +21,6 @@ import editarIcono from "../../assets/icons/editar.svg";
 import editarIconoDark from "../../assets/icons/editar-2.svg";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
-import excelIcon from "../../assets/icons/excel.svg";
-import excelIconDark from "../../assets/icons/excel2.svg";
-import pdfIcon from "../../assets/icons/pdf.svg";
-import pdfIconDark from "../../assets/icons/pdf2.svg";
 import izquierdaIcon from "../../assets/icons/flecha-izquierda.svg";
 import izquierdaIcon2 from "../../assets/icons/flecha-izquierda2.svg";
 import inspeccionIcon from"../../assets/icons/inspeccion3.svg";
@@ -447,7 +444,7 @@ export function CardMachine() {
                                         <div className="equipment-image-container">
                                             <img
                                                 src={obtenerUrlImagen(maquina.image)}
-                                                alt="Imagen de la maquina"
+                                                alt="Imagen de la máquina"
                                                 onError={(m) => {
                                                     m.currentTarget.onerror = null;
                                                     m.currentTarget.src = imagenPorDefecto;
@@ -548,6 +545,15 @@ export function CardMachine() {
                     </div>
                 </section>
                 <div className="btn-container">
+                    <div className="footer-btns">
+                        <BotonLink
+                            link="/machines"
+                            clase="btn-regresar"
+                            img={izquierdaIcon}
+                            imgDark={izquierdaIcon2}
+                            texto="Regresar"
+                        />
+                   </div> 
                     {puedeEditar && (
                      <Boton
                                 clase="btn-azul"
@@ -583,31 +589,23 @@ export function CardMachine() {
                     />
                     )}
                     
-                    <Boton
-                        clase="btn-3"
-                        img={excelIcon}
-                        imgDark={excelIconDark}
-                        texto="Exportar Excel"
-                        onClick={() => exportarFichaTecnicaMaquinaExcelUnitario(maquina.id, maquina.name)}
-                        titulo="Exportar ficha técnica en un archivo de Excel"
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: () => exportarFichaTecnicaMaquinaExcelUnitario(maquina.id, maquina.name),
+                                titulo: "Exportar ficha técnica en un archivo de Excel",
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar PDF",
+                                onClick: () => exportarFichaTecnicaMaquinaPdfUnitario(maquina.id, maquina.name),
+                                titulo: "Exportar ficha técnica en un archivo PDF",
+                            },
+                        ]}
                     />
-                    <Boton
-                        clase="btn-3"
-                        img={pdfIcon}
-                        imgDark={pdfIconDark}
-                        texto="Exportar PDF"
-                        onClick={() => exportarFichaTecnicaMaquinaPdfUnitario(maquina.id, maquina.name)}
-                        titulo="Exportar ficha técnica en un archivo PDF"
-                    />
-                    <div className="footer-btns">
-                        <BotonLink
-                            link="/machines"
-                            clase="btn-regresar"
-                            img={izquierdaIcon}
-                            imgDark={izquierdaIcon2}
-                            texto="Regresar"
-                        />
-                   </div> 
+                    
                 </div>
                 {mostrarFormulario && (
                     <FormularioConsumible
