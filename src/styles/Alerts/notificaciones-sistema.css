@@ -456,7 +456,7 @@
 
 .confirmar-dialogo {
     --confirmar-color: var(--rojo);
-    --confirmar-fondo: var(--color-critical-bg);
+    --confirmar-fondo: var(--contenedor);
     display: flex;
     flex-wrap: wrap;
     align-items: center;

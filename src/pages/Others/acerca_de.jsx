@@ -169,27 +169,27 @@ const funciones = [
 const equipoDesarrollo = [
     {
         nombre: "Santiago Garzon",
-        rol: "Frontend",
+        rol: "Backend/Frontend/Base de datos",
         imagen: "/santiago-garzon.jpg",
     },
     {
         nombre: "Kevin Castiblanco",
-        rol: "Backend",
+        rol: "Backend/Frontend",
         imagen: "/kevin-castiblanco.jpg",
     },
     {
-        nombre: "leonardo cuta",
-        rol: "Frontend",
+        nombre: "Leonardo Cuta",
+        rol: "Frontend/UX-UI/Backend",
         imagen: "/leonardo-cuta.jpg",
     },
     {
         nombre: "Sebastian bohorquez",
-        rol: "Base de datos",
+        rol: "Base de datos/Backend/DevOps",
         imagen: "/sebastian-bohorquez.jpg",
     },
         {
         nombre: "daniela rojas",
-        rol: "Frontend",
+        rol: "Frontend/Backend/Base de datos",
         imagen: "/daniela-rojas.jpg",
     },
 ];
