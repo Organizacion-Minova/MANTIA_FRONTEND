@@ -70,7 +70,10 @@ export default function LlenarInspeccion() {
                 week_start: semanaInfo.week_start,
                 ...contenido,
             });
-            navigate(`/equipment/cardequipment/${id}/inspection/records/${guardada.id}`);
+            // Sin conexión queda guardada en el dispositivo (sin id todavía): se vuelve al equipo
+            navigate(guardada?.pendiente_sincronizacion
+                ? `/equipment/cardequipment/${id}`
+                : `/equipment/cardequipment/${id}/inspection/records/${guardada.id}`);
         } catch (err) {
             if (err.response?.status !== 422) {
                 console.error("Error al guardar la inspección:", err);

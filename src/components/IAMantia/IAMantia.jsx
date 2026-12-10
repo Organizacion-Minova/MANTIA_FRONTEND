@@ -14,6 +14,8 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useSyncExternalStore
 import { useLocation, useNavigate } from 'react-router-dom';
 import { esRutaPermitida, sugerenciasPorPantalla } from '../../utils/sugerenciasIA';
 import TarjetaAccion from './TarjetaAccion.jsx';
+import BotonDictar from './BotonDictar.jsx';
+import { aplicarAccionCliente } from '../../utils/preferenciasVisuales';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { avatarPorDefecto } from '../../utils/avatar';
 import { actualizar, asegurarUsuario, nuevoId, obtenerEstado, suscribir } from './chatStore.js';
@@ -74,11 +76,11 @@ export default function IAMantia({
 }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const { usuario } = useAuth();
+  const { usuario, tienePermiso, tieneRol } = useAuth();
   // Misma foto (o avatar con iniciales) que se ve en el header y en el perfil de la página
   const fotoPerfil = usuario?.photo_url || avatarPorDefecto(`${usuario?.name ?? ''} ${usuario?.last_name ?? ''}`);
   const idUsuario = usuario?.id ?? usuario?.email ?? null;
-  const sugerencias = chips ?? sugerenciasPorPantalla(pathname);
+  const sugerencias = chips ?? sugerenciasPorPantalla(pathname, { tienePermiso, tieneRol });
 
   // La conversación vive en chatStore (fuera del componente): no se pierde al cambiar de página
   const { mensajes: guardados, abierto, sinLeer, valor, enviando, pantallaUltimaPregunta } =
@@ -184,8 +186,12 @@ export default function IAMantia({
       try {
         const resultado = await onSend(texto, historial, pathname);
         // onSend puede devolver solo el texto o { respuesta, acciones } (acciones de administrador)
-        const { respuesta, acciones = [] } =
+        const { respuesta, acciones = [], accionCliente = null, recordatorios = [] } =
           typeof resultado === 'object' && resultado !== null ? resultado : { respuesta: resultado };
+        // "pon modo oscuro", "letra más grande"...: se aplica con el menú de accesibilidad
+        if (accionCliente) aplicarAccionCliente(accionCliente);
+        // "recuérdame...": la campana y la página Alertas recargan la lista "Programados"
+        if (recordatorios.length > 0) window.dispatchEvent(new Event('recordatorios:actualizar'));
         actualizar((prev) => ({
           mensajes: prev.mensajes.map((m) =>
             m.id === idIA ? { ...m, texto: String(respuesta), acciones, escribiendo: false } : m
@@ -311,6 +317,11 @@ export default function IAMantia({
             placeholder={placeholder}
             onChange={(e) => actualizar({ valor: e.target.value })}
             onKeyDown={alTeclear}
+          />
+          <BotonDictar
+            deshabilitado={enviando}
+            onParcial={(texto) => actualizar({ valor: texto })}
+            onFinal={(texto) => enviar(texto)}
           />
           <button
             type="button"

@@ -61,6 +61,18 @@ export async function getPendingRequests() {
     return data.requests;
 }
 
+// Solicitudes + contador del día: { requests, contador: { hoy, maximo, bloqueado } }
+export async function obtenerSolicitudesConContador() {
+    const { data } = await api.get('/api/admin/requests');
+    return data;
+}
+
+// Solo Superadministrador: reinicia el contador diario de solicitudes
+export async function reactivarRegistros() {
+    const { data } = await api.post('/api/admin/solicitudes/reactivar');
+    return data;
+}
+
 export async function approveRequest(id) {
     const { data } = await api.post(`/api/admin/approve/${id}`);
     return data;

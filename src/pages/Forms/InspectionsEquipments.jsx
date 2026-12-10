@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
@@ -15,6 +16,9 @@ export default function InspeccionesEquipos() {
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
     const [estado, setEstado] = useState("");
+    // Armar el formato es de quien puede editar inspecciones (Mantenimiento, SST, Jefe de mina)
+    const { tienePermiso } = useAuth();
+    const puedeArmar = tienePermiso("inspection.update");
 
     useEffect(() => {
         GetInspectionOverviewEquipment()
@@ -130,6 +134,7 @@ export default function InspeccionesEquipos() {
                                     <td>{e.name}</td>
                                     <td>{e.has_format ? "Con formato" : "Sin formato"}</td>
                                     <td>
+                                        {!e.has_format && !puedeArmar ? "Todavía sin formato" : (
                                         <BotonLink
                                             link={`/equipment/cardequipment/${e.id}/inspection`}
                                             clase="btn-editar"
@@ -138,6 +143,7 @@ export default function InspeccionesEquipos() {
                                             texto={e.has_format ? "Llenar formato" : "Armar formato"}
                                             titulo={e.has_format ? "Llenar formato" : "Armar formato"}
                                         />
+                                        )}
                                     </td>
                                 </tr>
                             ))

@@ -354,7 +354,11 @@ function Formulario({onCancel, onGuardado, registroEditar, usuarioId, maquinaIdF
 export function UsoDiario( titulo='Mantia uso diario'){
     const { id: maquinaIdFija } = useParams();
     const location = useLocation();
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    // Operario de mantenimiento solo ve y crea; editar y eliminar es de Mantenimiento, SST y Jefe de mina
+    const puedeCrear = tienePermiso("daily-use.create");
+    const puedeEditar = tienePermiso("daily-use.update");
+    const puedeEliminar = tienePermiso("daily-use.delete");
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     let [registro, setRegistro] = useState([]);
@@ -677,7 +681,7 @@ export function UsoDiario( titulo='Mantia uso diario'){
                             <th>Fin de operación</th>
                             <th>Responsable a cargo</th>
                             <th>Observaciones</th>
-                            <th>Acciones</th>
+                            <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                         </tr>
                         {datosPagina.length > 0 ? (
                             datosPagina.map((r) => (
@@ -690,6 +694,7 @@ export function UsoDiario( titulo='Mantia uso diario'){
                                     <td>{r.observations}</td>
                                     <td>
                                         <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -697,12 +702,15 @@ export function UsoDiario( titulo='Mantia uso diario'){
                                                 onClick={() => handleAbrirEditar(r)}
                                                 titulo="Editar registro"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminarRegistro(r.id)}
                                                 titulo="Eliminar registro"
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -722,12 +730,14 @@ export function UsoDiario( titulo='Mantia uso diario'){
             <div className="btn-container-page">
                 
                 <div className="btn-container">
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
                         texto="Nuevo Registro"
                         onClick={handleAbrirCrear}
                     />
+                    )}
                     <Boton
                         clase="btn-3"
                         img={excelIcon}

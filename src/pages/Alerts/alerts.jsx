@@ -7,6 +7,8 @@ import LoadingScreen from "../../components/LoadingScreen";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
 import { useToast } from "../../context/ToastContext.jsx";
 import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
+import { ProgramadosTabla } from "../../components/Alertas/ListaProgramados";
+import { useRecordatorios } from "../../hooks/useRecordatorios";
 import {
     obtenerHistorialNotificaciones,
     marcarComoLeida,
@@ -149,6 +151,8 @@ function Alertas() {
     const [alertas, setAlertas] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [showRangoModal, setShowRangoModal] = useState(null);
+    // Recordatorios de MANTIA IA con su temporizador ("Programados")
+    const { recordatorios, cancelar } = useRecordatorios();
 
     const {
         busqueda, setBusqueda, rangoFecha, setRangoFecha,
@@ -289,6 +293,7 @@ function Alertas() {
                     }
                 />
             </header>
+            <ProgramadosTabla recordatorios={recordatorios} onCancelar={cancelar} />
             <div className="table-responsive">
                 <table className="table">
                     <thead>

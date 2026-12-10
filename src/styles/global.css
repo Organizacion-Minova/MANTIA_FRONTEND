@@ -1039,6 +1039,12 @@ footer{
 .badge-fuera{ background:rgba(226,75,74,.12); color:var(--rojo); }
 .badge-inactivo{ background:rgba(80,97,93,.14); color:var(--texto2); }
 
+/* Administración > Usuarios: verde = está en la página ahora, rojo = no está */
+.punto-conexion{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:middle; }
+.punto-conexion.en-linea{ background:var(--verde); box-shadow:0 0 0 3px rgba(0,179,51,.18); }
+.punto-conexion.fuera-de-linea{ background:var(--rojo); }
+.sesion-actual{ align-self:center; margin:0; }
+
 /* ========================================================================================
    ESTILOS PAGINA 404   
 =========================================================================================== */
@@ -1116,5 +1122,24 @@ footer{
     .not-found em{
         font-size:1rem;
     }
+}
+
+
+/* ========================================================================================
+   MODO SIN CONEXIÓN: indicador junto al logo
+=========================================================================================== */
+.indicador-conexion{
+    display:inline-flex; align-items:center; gap:6px;
+    margin-left:10px; padding:0.2rem 0.65rem;
+    border:none; border-radius:20px;
+    font-size:0.75rem; font-weight:700; cursor:pointer; white-space:nowrap;
+}
+.indicador-conexion:disabled{ cursor:default; }
+.indicador-conexion--sin-conexion{ background:rgba(226,75,74,.14); color:var(--rojo); }
+.indicador-conexion--sincronizando,
+.indicador-conexion--pendiente{ background:rgba(255,216,0,.22); color:#a88600; }
+.indicador-conexion--listo{ background:rgba(0,179,51,.12); color:var(--verde); }
+@media (max-width: 600px){
+    .indicador-conexion span{ display:none; }
 }
 

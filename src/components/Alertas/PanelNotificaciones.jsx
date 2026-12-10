@@ -2,6 +2,8 @@ import { useState } from "react";
 // import { Link } from "react-router-dom";
 import { Boton, BotonLink} from "../common/Button";
 import NotificacionItem from "./NotificacionItem";
+import { ProgramadosPanel } from "./ListaProgramados";
+import { useRecordatorios } from "../../hooks/useRecordatorios";
 import "../../styles/Alerts/notificaciones-sistema.css";
 
 const FILTROS = [
@@ -18,6 +20,8 @@ const MENSAJE_VACIO = {
 
 function PanelNotificaciones({ abierto, animar, notificaciones, onMarcarTodas, onMarcarUna, onCerrar }) {
     const [filtro, setFiltro] = useState("todas");
+    // Recordatorios de MANTIA IA con su temporizador
+    const { recordatorios, cancelar } = useRecordatorios();
 
     const sinLeer = notificaciones.filter((n) => !n.leida).length;
     const graves = notificaciones.filter((n) => n.tipo === "danger").length;
@@ -48,6 +52,8 @@ function PanelNotificaciones({ abierto, animar, notificaciones, onMarcarTodas, o
                     onClick={(e) => { e.stopPropagation(); onMarcarTodas?.(); }}
                 />
             </div>
+
+            <ProgramadosPanel recordatorios={recordatorios} onCancelar={cancelar} />
 
             <div className="alerts-tabs" role="tablist">
                 {FILTROS.map((f) => (

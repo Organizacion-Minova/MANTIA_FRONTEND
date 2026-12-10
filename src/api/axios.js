@@ -1,7 +1,11 @@
 import axios from 'axios';
+import {
+    encolar, esErrorDeRed, guardarConsulta, iniciarModoOffline, leerConsulta,
+    marcarEnLinea, marcarUsoDeCopia, sePuedeEncolar,
+} from '../offline/sincronizacion';
 
 const api = axios.create({
-    baseURL: 'http://localhost:8000',
+    baseURL: import.meta.env.VITE_API_URL ?? 'http://localhost:8000',
     withCredentials: true,
     withXSRFToken: true,
 });
@@ -63,7 +67,7 @@ function metodoEfectivo(config = {}) {
 
 function esIgnorada(url) {
     const partes = segmentos(url);
-    return url?.includes('csrf-cookie') || partes[1] === 'notificaciones' || partes[1] === 'ai';
+    return url?.includes('csrf-cookie') || partes[1] === 'notificaciones' || partes[1] === 'ai' || partes[1] === 'verifica';
 }
 
 // El cuerpo del error puede llegar como texto (descargas): se intenta leer como JSON
@@ -123,7 +127,17 @@ api.get = (url, config = {}) => {
         return existente;
     }
 
-    const solicitud = getOriginal(url, config).finally(() => {
+    // Modo sin conexión: se guarda cada respuesta y, si no hay internet, se usa la última guardada
+    const usaCopia = (config.responseType ?? "json") === "json";
+    const solicitud = getOriginal(url, config).then((respuesta) => {
+        if (usaCopia && respuesta.status === 200) guardarConsulta(clave, ruta, respuesta.data);
+        return respuesta;
+    }).catch((error) => {
+        const copia = usaCopia && esErrorDeRed(error) ? leerConsulta(clave) : null;
+        if (copia === null) throw error;
+        marcarUsoDeCopia();
+        return { data: copia, status: 200, statusText: "OK", headers: {}, config, desdeCopiaOffline: true };
+    }).finally(() => {
         if (solicitudesGetEnCurso.get(clave) === solicitud) {
             solicitudesGetEnCurso.delete(clave);
         }
@@ -178,6 +192,7 @@ function mensajeExito(metodo, url) {
     if (recurso === 'gas-measurements' && m === 'post') return 'Medición de gas guardada correctamente';
     if (recurso === 'profile' && partes[2] === 'password') return 'Contraseña actualizada correctamente';
     if (recurso === 'profile') return 'Perfil actualizado correctamente';
+    if (recurso === 'recordatorios' && m === 'delete') return 'Recordatorio cancelado correctamente';
     if (recurso === 'admin' && partes[2] === 'roles' && m === 'put') return 'Rol editado correctamente';
     if (recurso === 'admin' && partes[2] === 'backups') {
         if (partes[4] === 'restore') return 'Copia restaurada correctamente';
@@ -215,6 +230,7 @@ function avisar(tipo, mensaje, titulo, duracion) {
 
 api.interceptors.response.use(
     (respuesta) => {
+        marcarEnLinea();
         const { url } = respuesta.config;
         const method = metodoEfectivo(respuesta.config);
 
@@ -239,11 +255,31 @@ api.interceptors.response.use(
     (error) => {
         const config = error.config;
 
+        // Sin internet: los formatos de campo se guardan en el dispositivo y se envían después
+        const metodoReal = config ? metodoEfectivo(config) : null;
+        if (config && !config.desdeColaOffline && esErrorDeRed(error) && sePuedeEncolar(config, metodoReal)) {
+            return encolar(config, metodoReal).then(() => ({
+                data: { pendiente_sincronizacion: true, message: 'Guardado en este dispositivo. Se enviará cuando vuelva la conexión.' },
+                status: 202,
+                statusText: 'Accepted',
+                headers: {},
+                config,
+            }));
+        }
+        if (config?.desdeColaOffline) return Promise.reject(error); // la sincronización avisa por su cuenta
+
         // La cuenta o el rol se desactivaron con la sesión abierta: se avisa y se cierra la sesión
         const cuerpo = cuerpoDeError(error);
         if (error.response?.status === 401 && cuerpo?.codigo === 'cuenta_inactiva') {
             avisar('warning', cuerpo.message, 'Acceso bloqueado', 8000);
             window.dispatchEvent(new Event('sesion:cerrada'));
+            return Promise.reject(error);
+        }
+
+        // Edición simultánea (409): otra persona con más prioridad guardó el mismo registro.
+        // Se muestra el aviso con el botón "Recargar" (EscuchaConflictosEdicion) en vez del aviso de error.
+        if (error.response?.status === 409 && cuerpo?.codigo === 'conflicto_edicion') {
+            window.dispatchEvent(new CustomEvent('edicion:conflicto', { detail: { mensaje: cuerpo.message } }));
             return Promise.reject(error);
         }
 
@@ -259,5 +295,7 @@ api.interceptors.response.use(
         return Promise.reject(error);
     }
 );
+
+iniciarModoOffline(api);
 
 export default api;

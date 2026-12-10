@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../../context/AuthContext.jsx";
 import { useParams } from "react-router-dom";
 import { Boton, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
@@ -14,6 +15,9 @@ import pdfIconDark from "../../../assets/icons/pdf2.svg";
 
 export default function VerInspeccion() {
     const { id, inspectionId } = useParams();
+    // Seguir llenando la semana necesita crear inspecciones (Visitante no)
+    const { tienePermiso } = useAuth();
+    const puedeLlenar = tienePermiso("inspection.create");
     const [inspeccion, setInspeccion] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
@@ -51,6 +55,7 @@ export default function VerInspeccion() {
             />
 
             <div className="btn-container">
+                {puedeLlenar && (
                 <BotonLink
                     link={`/equipment/cardequipment/${id}/inspection/complete?week=${inspeccion.week_start}`}
                     clase="btn-azul"
@@ -58,6 +63,7 @@ export default function VerInspeccion() {
                     texto="Editar esta semana"
                     titulo="Editar la inspección preoperacional de esta semana"
                 />
+                )}
                 <BotonLink
                     link={`/equipment/cardequipment/${id}/inspection/records`}
                     clase="btn-2"

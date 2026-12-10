@@ -58,7 +58,7 @@ const ResetPassword = () => {
         }
 
         if (CAPTCHA_ACTIVO && !captchaToken) {
-            advertencia("Escribe los 5 caracteres de la imagen de seguridad.", "Captcha pendiente");
+            advertencia("Marca la casilla \"Confirmo que soy una persona\".", "Verificación pendiente");
             return;
         }
 

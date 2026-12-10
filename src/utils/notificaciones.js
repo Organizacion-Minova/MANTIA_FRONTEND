@@ -17,6 +17,8 @@ export const ETIQUETAS_CATEGORIA = {
     gas: "Medición de gas",
     uso_diario: "Uso diario",
     usuario: "Usuarios y roles",
+    backup: "Copias de seguridad",
+    recordatorio: "Recordatorio",
 };
 
 // Estados de la base de datos => texto para el usuario

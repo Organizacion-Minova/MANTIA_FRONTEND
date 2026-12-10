@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useRef, useCallback } from "react";
 import { login as loginRequest, logout as logoutRequest, getSession } from "../api/auth";
+import { establecerUsuarioOffline, limpiarDatosOffline, sincronizar } from "../offline/sincronizacion";
 import { mensajeDeError } from "../utils/errores";
 import { limpiarChatIA } from "../components/IAMantia/chatStore.js";
 const AuthContext = createContext(null);
@@ -19,6 +20,12 @@ export function AuthProvider({ children }) {
     const ultimaRevisionRef = useRef(0);
 
     const isAuthenticated = !!usuario;
+
+    // El modo sin conexión guarda y envía los formatos con la sesión de quien los llenó
+    const idUsuarioOffline = usuario?.id ?? null;
+    useEffect(() => {
+        establecerUsuarioOffline(idUsuarioOffline);
+    }, [idUsuarioOffline]);
 
     const obtenerUsuarioCompartido = useCallback(() => {
         if (solicitudUsuarioRef.current) {
@@ -53,11 +60,14 @@ export function AuthProvider({ children }) {
 
         async function logout() {
         try {
+            // Antes de salir se envía lo guardado sin conexión (después ya no habría sesión)
+            await sincronizar();
             await logoutRequest();
         } catch {
             // Aunque el servidor ya haya cerrado la sesión, aquí también se cierra.
         } finally {
             limpiarChatIA(); // la conversación de la IA no debe quedar al cerrar sesión
+            limpiarDatosOffline(); // copias de consultas y cola sin conexión de este usuario
             versionSesionRef.current += 1;
             setUsuario(null);
             ultimaRevisionRef.current = 0;

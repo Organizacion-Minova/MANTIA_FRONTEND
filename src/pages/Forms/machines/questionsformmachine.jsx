@@ -63,6 +63,8 @@ export default function ConstructorFormatoMaquina({ editar = false }) {
     const [maquina, setMaquina] = useState(null);
     const [categoria, setCategoria] = useState(null);
     const [formatoId, setFormatoId] = useState(null);
+    // updated_at del formato al abrirlo: el backend lo usa para detectar ediciones simultáneas
+    const [versionCargada, setVersionCargada] = useState(null);
     const [errorCarga, setErrorCarga] = useState(false);
     const [code, setCode] = useState("");
     const [version, setVersion] = useState("");
@@ -91,6 +93,7 @@ export default function ConstructorFormatoMaquina({ editar = false }) {
 
                 if (editar) {
                     setFormatoId(f.id);
+                    setVersionCargada(f.updated_at ?? null);
                     setCode(f.code || "");
                     setVersion(f.version || "");
                     setValidFrom(f.valid_from ? f.valid_from.slice(0, 10) : "");
@@ -199,12 +202,14 @@ export default function ConstructorFormatoMaquina({ editar = false }) {
         setEnviando(true);
         try {
             if (editar) {
-                await UpdateMachineFormat(formatoId, datos);
+                await UpdateMachineFormat(formatoId, { ...datos, version_cargada: versionCargada });
             } else {
                 await CreateMachineFormat(datos);
             }
             navigate(rutaForm(id, kind, "/complete"), { replace: true });
         } catch (error) {
+            // 409: otra persona con más prioridad lo guardó al mismo tiempo; el aviso con "Recargar" ya se mostró
+            if (error.response?.status === 409) return;
             if (error.response?.status === 422) {
                 const erroresServidor = Object.values(error.response.data.errors || {}).flat();
                 setErrores(erroresServidor);

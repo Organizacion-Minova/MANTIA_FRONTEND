@@ -213,7 +213,10 @@ function Formulario({ onCancel, onSuccess, categorias, ubicacionEditar = null, u
 }
 
 function Ubicaciones() {
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("location.create");
+    const puedeEditar = tienePermiso("location.update");
+    const puedeEliminar = tienePermiso("location.delete");
     const { peligro } = useToast();
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -418,6 +421,7 @@ function Ubicaciones() {
                                                 img={verIcono}
                                                 titulo="Ver lo que hay en esta ubicación"
                                             />
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 onClick={() => handleEditar(ubi)}
@@ -425,12 +429,15 @@ function Ubicaciones() {
                                                 icono={editarIcono}
                                                 iconoDark={editarIconoDark}
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 onClick={() => handleEliminar(ubi.id)}
                                                 titulo="Eliminar registro"
                                                 icono={borrarIcono}
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -449,6 +456,7 @@ function Ubicaciones() {
             </div>
             <div className="btn-container-page">
                 <div className="btn-container">
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -456,6 +464,7 @@ function Ubicaciones() {
                         onClick={handleCrear}
                         titulo="Registrar nueva ubicación"
                     />
+                    )}
                     <BotonLink
                         link="/ubications/categoriesubications"
                         clase="btn-2"
@@ -471,7 +480,7 @@ function Ubicaciones() {
                     totalDatos={ubicacionesFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <Formulario
                     key={`${usuarioId ?? "sin-usuario"}-${ubicacionAEditar?.id ?? "nuevo"}`}
                     ubicacionEditar={ubicacionAEditar}

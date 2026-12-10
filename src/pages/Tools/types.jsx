@@ -334,7 +334,10 @@ function FormNoConsumibles({onCancel, onGuardado, categoriaEditar, usuarioId}){
     )
 }
 export function Consumibles(){
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("category-tools.create");
+    const puedeEditar = tienePermiso("category-tools.update");
+    const puedeEliminar = tienePermiso("category-tools.delete");
     const usuarioId = usuario?.id;
     const pedirConfirmacion = useConfirm();
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -454,7 +457,7 @@ export function Consumibles(){
                              <th>Nombre</th>
                              <th>Descripción</th>
                              <th> Estado</th>
-                             <th>Acciones</th>
+                             <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                          </tr>
                      </thead>
                     <tbody>
@@ -466,6 +469,7 @@ export function Consumibles(){
                                     <td>{cat.status}</td>
                                     <td>
                                         <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -473,12 +477,15 @@ export function Consumibles(){
                                                 onClick={() => handleAbrirEditar(cat)}
                                                 titulo="Editar categoría consumible"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminar(cat.id)}
                                                 titulo="Eliminar categoría consumible"
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -498,6 +505,7 @@ export function Consumibles(){
             <div className="btn-container-page">
                 <div className="btn-container">
                   
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -505,6 +513,7 @@ export function Consumibles(){
                         onClick={handleAbrirCrear}
                         titulo="Agregar nueva categoría consumible"
                     />
+                    )}
 
                       <BotonLink
                         link={`/consumables/tools`}
@@ -521,7 +530,7 @@ export function Consumibles(){
                     totalDatos={categoriasFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <FormConsumibles 
                     key={`${usuarioId ?? "sin-usuario"}-${categoriaEditar?.id ?? "nuevo"}`}
                     onCancel={() => setMostrarFormulario(false)}
@@ -534,7 +543,10 @@ export function Consumibles(){
     );
 }
 export function No_Consumibles(){
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("category-tools.create");
+    const puedeEditar = tienePermiso("category-tools.update");
+    const puedeEliminar = tienePermiso("category-tools.delete");
     const usuarioId = usuario?.id;
     const pedirConfirmacion = useConfirm();
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -652,7 +664,7 @@ export function No_Consumibles(){
                             <th>Nombre</th>
                             <th>Descripción</th>
                             <th> Estado</th>
-                            <th>Acciones</th>
+                            <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -664,6 +676,7 @@ export function No_Consumibles(){
                                     <td>{cat.status}</td>
                                     <td>
                                         <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -671,12 +684,15 @@ export function No_Consumibles(){
                                                 onClick={() => handleAbrirEditar(cat)}
                                                 titulo="Editar categoría no consumible"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminar(cat.id)}
                                                 titulo="Eliminar categoría no consumible"
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -695,6 +711,7 @@ export function No_Consumibles(){
             </div>
             <div className="btn-container-page">
                 <div className="btn-container">
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -702,6 +719,7 @@ export function No_Consumibles(){
                         onClick={handleAbrirCrear}
                         titulo="Agregar nueva categoría no consumible"
                     />
+                    )}
                     <BotonLink
                         link={`/noconsumables/tools`}
                         clase="btn-2"
@@ -718,7 +736,7 @@ export function No_Consumibles(){
                     totalDatos={categoriasFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <FormNoConsumibles 
                     key={`${usuarioId ?? "sin-usuario"}-${categoriaEditar?.id ?? "nuevo"}`}
                     onCancel={() => setMostrarFormulario(false)}

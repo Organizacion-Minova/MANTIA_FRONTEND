@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../../context/AuthContext.jsx";
 import { useParams } from "react-router-dom";
 import { Boton, BotonLink } from "../../../components/common/Button";
 import { PageWelcome } from "../../../components/common/welcome";
@@ -16,6 +17,10 @@ import pdfIconDark from "../../../assets/icons/pdf2.svg";
 export default function VerRegistroMaquina() {
     const { id, kind, recordId } = useParams();
     const tipo = TIPOS[kind];
+    // Operario de mantenimiento solo crea: puede seguir llenando la semana del preoperacional,
+    // pero no editar una inspección ya guardada
+    const { tienePermiso } = useAuth();
+    const puedeEditar = tienePermiso("inspection.update") || (kind === "preoperational" && tienePermiso("inspection.create"));
     const [registro, setRegistro] = useState(null);
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(false);
@@ -53,6 +58,7 @@ export default function VerRegistroMaquina() {
             <FormatoPapelMaquina kind={kind} record={registro} />
 
             <div className="btn-container">
+                {puedeEditar && (
                 <BotonLink
                     link={`${rutaForm(id, kind, "/complete")}?date=${fecha.slice(0, 10)}`}
                     clase="btn-azul"
@@ -60,6 +66,7 @@ export default function VerRegistroMaquina() {
                     texto="Editar este registro"
                     titulo="Editar este registro"
                 />
+                )}
                 <Boton 
                     clase="btn-azul" 
                     icono="fa-solid fa-print" 

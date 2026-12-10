@@ -188,7 +188,10 @@ function Formulario({ onCancel, onGuardado, categoriaEditar, usuarioId }) {
     );
 }
 function CategoriasMaquinas(){
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("machine-category.create");
+    const puedeEditar = tienePermiso("machine-category.update");
+    const puedeEliminar = tienePermiso("machine-category.delete");
     const usuarioId = usuario?.id;
     const pedirConfirmacion = useConfirm();
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -307,7 +310,7 @@ function CategoriasMaquinas(){
                             <th>Nombre de la categoría</th>
                             <th>Descripción</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -319,6 +322,7 @@ function CategoriasMaquinas(){
                                     <td>{cat.status === "active" ? "Activo" : "Inactivo"}</td>
                                     <td>
                                         <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -326,12 +330,15 @@ function CategoriasMaquinas(){
                                                 onClick={() => handleAbrirEditar(cat)}
                                                 titulo="Editar categoría"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminar(cat.id)}
                                                 titulo="Eliminar categoría"
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -350,6 +357,7 @@ function CategoriasMaquinas(){
            </div>
             <div className="btn-container-page">
                 <div className="btn-container">
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -357,6 +365,7 @@ function CategoriasMaquinas(){
                         onClick={handleAbrirCrear}
                         titulo="Agregar nueva categoría"
                     />
+                    )}
                     <BotonLink
                         link="/machines"
                         clase="btn-2"
@@ -372,7 +381,7 @@ function CategoriasMaquinas(){
                     totalDatos={categoriasFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <Formulario 
                     key={`${usuarioId ?? "sin-usuario"}-${categoriaEditar?.id ?? "nuevo"}`}
                     onCancel={() => setMostrarFormulario(false)}

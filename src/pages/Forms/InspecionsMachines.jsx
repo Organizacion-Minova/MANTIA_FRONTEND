@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAuth } from "../../context/AuthContext.jsx";
 import { BotonAccion, BotonLink } from "../../components/common/Button";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
@@ -17,6 +18,10 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
     const [error, setError] = useState(false);
     const [estado, setEstado] = useState("");
     const tipo = TIPOS[kind];
+    // Armar el formato es de quien puede editar inspecciones (Mantenimiento, SST, Jefe de mina)
+    const { tienePermiso } = useAuth();
+    const puedeArmar = tienePermiso("inspection.update");
+    const puedeLlenar = tienePermiso("inspection.create");
 
     useEffect(() => {
         GetInspectionOverviewMachines()
@@ -131,7 +136,9 @@ export default function InspeccionesMaquinas({ kind = "inspection" }) {
                                     <td>{m.category || "Sin categoría"}</td>
                                     <td>{m.category ? (m.has_format ? "Con formato" : "Sin formato") : "—"}</td>
                                     <td>
-                                        {m.category ? (
+                                        {m.category && ((m.has_format && !puedeLlenar) || (!m.has_format && !puedeArmar)) ? (
+                                            m.has_format ? "—" : "Todavía sin formato"
+                                        ) : m.category ? (
                                             <BotonLink
                                                 link={rutaForm(m.id, kind, "/complete")}
                                                 clase="btn-editar"

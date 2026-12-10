@@ -10,6 +10,8 @@ export function mensajeDeError(error, porDefecto = "No se pudo completar la acci
 
     // Respaldo por si algún error llegara en inglés desde el servidor
     if (status === 419) return "Tu sesión expiró. Recarga la página e inténtalo de nuevo.";
+    // Límite diario de solicitudes de cuenta: el backend trae su propio mensaje en español
+    if (status === 429 && data?.codigo === "limite_solicitudes_diario" && data?.message) return data.message;
     if (status === 429) return "Demasiados intentos. Espera un momento e inténtalo de nuevo.";
 
     if (status === 422 && data?.errors) {

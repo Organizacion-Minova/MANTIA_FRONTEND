@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useAuth } from "../../context/AuthContext.jsx";
+import { clavePreferencias, leerPreferencias, guardarPreferencias } from "../../utils/preferenciasVisuales";
 import "../../styles/accessibility.css";
 import accesibilidadBtnIcon from "../../assets/icons/accesibilidad-btn.svg";
 import accesibilidadIcon from "../../assets/icons/accesibilidad.svg";
@@ -27,23 +29,70 @@ const preferenciasDefecto = {
     negrita: false,
     resaltarEnlaces: false,
     daltonismo: null,
+    reducirAnimaciones: false,
 };
+
+// Tamaños de letra que puede pedir MANTIA IA => posición en NIVELES
+const TAMANO_POR_NOMBRE = { normal: NIVEL_INICIAL, grande: 5, muy_grande: 7 };
+
+// Convierte lo que pide MANTIA IA (tema, tamano_letra...) a las preferencias de este menú
+function desdeIA(actuales, pedidas) {
+    if (pedidas.restablecer) return { ...preferenciasDefecto };
+
+    const nuevas = { ...actuales };
+    if (pedidas.tema) nuevas.modoOscuro = pedidas.tema === "oscuro";
+    if (pedidas.tamano_letra in TAMANO_POR_NOMBRE) nuevas.tamanoTexto = TAMANO_POR_NOMBRE[pedidas.tamano_letra];
+    if (typeof pedidas.alto_contraste === "boolean") nuevas.altoContraste = pedidas.alto_contraste;
+    if (typeof pedidas.reducir_animaciones === "boolean") nuevas.reducirAnimaciones = pedidas.reducir_animaciones;
+    return nuevas;
+}
 
 function AccessibilityPanel({ onModoOscuroChange }) {
     const [abierto, setAbierto] = useState(false);
     const [textoActivo, setTextoActivo] = useState(false);
     const [leyendo, setLeyendo] = useState(false);
 
+    // Con sesión iniciada cada usuario tiene sus preferencias (mantia:prefs:{id}); sin sesión, las del navegador
+    const { usuario } = useAuth();
+    const clave = usuario?.id ? clavePreferencias(usuario.id) : "accesibilidad";
+
     // Estado inicial perezoso: lee localStorage UNA sola vez, antes de cualquier efecto
-    const [preferencias, setPreferencias] = useState(() => {
-        const guardadas = localStorage.getItem("accesibilidad");
-        return guardadas ? JSON.parse(guardadas) : preferenciasDefecto;
-    });
+    const [preferencias, setPreferencias] = useState(() => ({
+        ...preferenciasDefecto,
+        ...(leerPreferencias(clave) ?? leerPreferencias("accesibilidad") ?? {}),
+    }));
     const [daltonismoActivo, setDaltonismoActivo] = useState(() => Boolean(preferencias.daltonismo));
+
+    // Al iniciar sesión (o cambiar de usuario) se cargan las preferencias de ese usuario
+    const [claveCargada, setClaveCargada] = useState(clave);
+    if (claveCargada !== clave) {
+        setClaveCargada(clave);
+        const delUsuario = leerPreferencias(clave);
+        if (delUsuario) setPreferencias({ ...preferenciasDefecto, ...delUsuario });
+    }
+    const claveCargadaRef = useRef(clave);
+    useEffect(() => { claveCargadaRef.current = claveCargada; }, [claveCargada]);
+
+    // MANTIA IA pide cambiar la apariencia: se aplica igual que si se pulsara el botón del menú
+    const preferenciasRef = useRef(preferencias);
+    useEffect(() => { preferenciasRef.current = preferencias; }, [preferencias]);
+    useEffect(() => {
+        const alPedir = (e) => {
+            const actuales = preferenciasRef.current;
+            const nuevas = desdeIA(actuales, e.detail ?? {});
+            setPreferencias(nuevas);
+            if (nuevas.modoOscuro !== actuales.modoOscuro) onModoOscuroChange?.(nuevas.modoOscuro);
+        };
+        window.addEventListener("accesibilidad:aplicar", alPedir);
+        return () => window.removeEventListener("accesibilidad:aplicar", alPedir);
+    }, [onModoOscuroChange]);
 
     // Único efecto: guardar y aplicar cada vez que cambian las preferencias
     useEffect(() => {
-        localStorage.setItem("accesibilidad", JSON.stringify(preferencias));
+        // Se usa la clave ya cargada (ref): al cambiar de usuario no se pisan sus preferencias con las del anterior
+        const claveActual = claveCargadaRef.current;
+        guardarPreferencias("accesibilidad", preferencias);
+        if (claveActual !== "accesibilidad") guardarPreferencias(claveActual, preferencias);
         document.documentElement.style.fontSize = NIVELES[preferencias.tamanoTexto] + "px";
         document.documentElement.classList.toggle("dark-theme", preferencias.modoOscuro);
         document.documentElement.classList.toggle("alto-contraste", preferencias.altoContraste);
@@ -52,6 +101,7 @@ function AccessibilityPanel({ onModoOscuroChange }) {
         document.documentElement.classList.toggle("daltonismo-protanopia", preferencias.daltonismo === "protanopia");
         document.documentElement.classList.toggle("daltonismo-deuteranopia", preferencias.daltonismo === "deuteranopia");
         document.documentElement.classList.toggle("daltonismo-tritanopia", preferencias.daltonismo === "tritanopia");
+        document.documentElement.classList.toggle("reducir-animaciones", Boolean(preferencias.reducirAnimaciones));
     }, [preferencias]);
 
     // ...el resto de las funciones (aumentarTexto, alternarModoOscuro, etc.) igual que antes

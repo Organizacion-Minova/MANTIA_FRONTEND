@@ -596,7 +596,10 @@ useEffect(() => {
 }
 function EquiposNoConsumibles(){
     const categoria = "NoConsumible";
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("equipment.create");
+    const puedeEditar = tienePermiso("equipment.update");
+    const puedeEliminar = tienePermiso("equipment.delete");
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     let [equipo, setEquipo]= useState([])
@@ -763,6 +766,7 @@ function EquiposNoConsumibles(){
                                             img={verIcono}
                                             titulo="Ver detalles del equipo"
                                         />
+                                        {puedeEditar && (
                                         <BotonAccion
                                             clase="btn-editar"
                                             icono={editarIcono}
@@ -770,12 +774,15 @@ function EquiposNoConsumibles(){
                                             onClick={() => handleAbrirEditar(e)}
                                             titulo="Editar equipo"
                                         />
+                                        )}
+                                        {puedeEliminar && (
                                         <BotonAccion
                                             clase="btn-borrar"
                                             icono={borrarIcono}
                                             onClick={() => handleEliminar(e.id)}
                                             titulo="Eliminar equipo"
                                         />
+                                        )}
                                     </div>
                                 </td>
                             </tr>
@@ -794,6 +801,7 @@ function EquiposNoConsumibles(){
             </div>
             <div className="btn-container-page">
                 <div className="btn-container2">
+                {puedeCrear && (
                 <Boton
                     clase="btn-azul"
                     img={agregarIcon}
@@ -802,6 +810,7 @@ function EquiposNoConsumibles(){
                     titulo="Agregar nuevo equipo"
 
                 />
+                )}
                 </div>
                 <Paginacion
                     paginaActual={paginaActual}
@@ -811,7 +820,7 @@ function EquiposNoConsumibles(){
                 />
             </div>
             
-           {mostrarFormulario && (
+           {mostrarFormulario && (puedeCrear || puedeEditar) && (
         <Formulario 
             key={`${usuarioId}-${equiposEditar?.id || "nuevo"}`}
             onCancel={() => setMostrarFormulario(false)} 

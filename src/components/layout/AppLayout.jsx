@@ -1,6 +1,7 @@
 //este componente es el dueño layout (estructura principal) de la aplicación,
 //  que contiene el header, el sidebar, el contenido y el footer
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import IndicadorConexion from "./IndicadorConexion.jsx";
 import { Boton } from "../../components/common/Button";
 import LoadingScreen from "../../components/LoadingScreen";
 import PerfilEditor from "./PerfilEditor.jsx";
@@ -261,6 +262,7 @@ function AppLayout({ children }) {
                     <div className="logo">
                         <img src="/src/assets/img/mantia-cm.jpg" alt="MANTIA" />
                     </div>
+                    <IndicadorConexion />
                 </div>
 
                 <div className="centro">
@@ -366,12 +368,8 @@ function AppLayout({ children }) {
                         </li>
                     )}
 
+                    {/* Siempre visible con sesión: Alertas es para todos los roles */}
                     {isAuthenticated && (
-                        tienePermiso("tool.view")
-                        || tienePermiso("equipment.view")
-                        || tienePermiso("machine.view")
-                        || tienePermiso("location.view")
-                    ) && (
                         <li className="sidebar__group">
                             <span className="sidebar__group-title">Gestionar elementos</span>
                             <ul className="sidebar__group-links">
@@ -435,7 +433,8 @@ function AppLayout({ children }) {
                                         </NavLink>
                                     </li>
                                 )}
-                                {tienePermiso("location.view") && (
+                                {/* Gestión de ubicaciones: Superadministrador, Jefe de mina y SST (manual, Anexo A) */}
+                                {tienePermiso("location.update") && (
                                     <li>
                                         <NavLink to="/ubications" title="Ir a ubicaciones">
                                             <img className="sidebar__icon" src={ubicacionesIcon} alt="" aria-hidden="true" />

@@ -131,7 +131,7 @@ const Register = () => {
         }
 
         if (CAPTCHA_ACTIVO && !captchaToken) {
-            advertencia("Escribe los 5 caracteres de la imagen de seguridad.", "Captcha pendiente");
+            advertencia("Marca la casilla \"Confirmo que soy una persona\".", "Verificación pendiente");
             return;
         }
 
@@ -157,6 +157,10 @@ const Register = () => {
             const mapeados = Object.fromEntries(
                 Object.entries(delServidor).map(([campo, msg]) => [CAMPOS_SERVIDOR[campo] ?? campo, msg])
             );
+            // Límite de solicitudes del día (429): el mensaje se ve en el formulario como los demás errores
+            if (err.response?.status === 429 && err.response?.data?.codigo === "limite_solicitudes_diario") {
+                mapeados.general = mensajeDeError(err);
+            }
             setErrores(mapeados);
             peligro(mensajeDeError(err, "Ocurrió un error al registrarse."), "No se pudo registrar");
             setReinicioCaptcha((n) => n + 1); // el captcha se usa una sola vez
@@ -368,6 +372,8 @@ const Register = () => {
                                     </Link>
                                 </span>
                             </div>
+
+                            <ErrorCampo id="general-error" mensaje={errores.general} />
 
                             <Boton
                                 clase="btn-azul auth-card-submit-button"

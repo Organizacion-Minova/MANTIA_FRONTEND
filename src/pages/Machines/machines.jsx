@@ -581,7 +581,10 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
 
 }
 function Maquinas(){
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("machine.create");
+    const puedeEditar = tienePermiso("machine.update");
+    const puedeEliminar = tienePermiso("machine.delete");
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     let [maquina, setMaquina]=useState([])
@@ -767,6 +770,7 @@ function Maquinas(){
                                                 img={verIcono}
                                                 titulo="Ver detalles de la máquina"
                                             />
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -774,12 +778,15 @@ function Maquinas(){
                                                 onClick={() => handleAbrirEditar(m)}
                                                 titulo="Editar máquina"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminar(m.id)}
                                                 titulo="Eliminar máquina"
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -799,6 +806,7 @@ function Maquinas(){
             <div className="btn-container-page">
                 <div className="btn-container">
                     
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -806,6 +814,8 @@ function Maquinas(){
                         onClick={handleAbrirCrear}
                         titulo="Agregar nueva máquina"
                     />
+                    )}
+                    {tienePermiso("machine-category.update") && (
                     <BotonLink
                         link="/machines/categoriesmachines"
                         clase="btn-2"
@@ -813,6 +823,7 @@ function Maquinas(){
                         img={listaIcon}
                         titulo="Volver a categorías de máquinas"
                     />
+                    )}
                 </div>
                 <Paginacion
                     paginaActual={paginaActual}
@@ -821,7 +832,7 @@ function Maquinas(){
                     totalDatos={maquinasFiltrados.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <Formulario
                     key={`${usuarioId ?? "sin-usuario"}-${maquinaEditar?.id ?? "nuevo"}`}
                     onCancel={() => setMostrarFormulario(false)}

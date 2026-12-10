@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { useParams } from "react-router-dom";
 import { PageWelcome } from "../../components/common/welcome";
 import { Boton, BotonAccion } from "../../components/common/Button";
 import { Form, Text, Select } from "../../components/common/forms";
@@ -12,7 +13,7 @@ import editarIconoDark from "../../assets/icons/editar-2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
 import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import {
-    getPendingRequests, approveRequest, rejectRequest
+    obtenerSolicitudesConContador, approveRequest, rejectRequest, reactivarRegistros
 } from "../../api/auth";
 import {
     obtenerUsuarios, alternarActivoUsuario, cambiarPasswordUsuario, cambiarRolUsuario,
@@ -58,8 +59,11 @@ function ErrorCampo({ mensaje }) {
 // ---------- 1. Solicitudes de cuenta ----------
 function PanelSolicitudes({ onCambioConteo }) {
     const [solicitudes, setSolicitudes] = useState([]);
+    const [contador, setContador] = useState(null); // { hoy, maximo, bloqueado }
     const [cargando, setCargando] = useState(true);
     const [error, setError] = useState(null);
+    const { tieneRol } = useAuth();
+    const esSuperadmin = tieneRol(SUPERADMIN);
 
     const {datosPagina, paginaActual, totalPaginas, setPaginaActual} = usePaginacion(solicitudes, 10);
 
@@ -67,8 +71,10 @@ function PanelSolicitudes({ onCambioConteo }) {
         setCargando(true);
         setError(null);
         try {
-            const data = await getPendingRequests();
+            const respuesta = await obtenerSolicitudesConContador();
+            const data = respuesta?.requests;
             setSolicitudes(Array.isArray(data) ? data : []);
+            setContador(respuesta?.contador ?? null);
             onCambioConteo?.(Array.isArray(data) ? data.length : 0);
         } catch (err) {
             console.error("Error al cargar solicitudes:", err);
@@ -106,6 +112,22 @@ function PanelSolicitudes({ onCambioConteo }) {
         }
     };
 
+    // Límite diario de solicitudes: solo el Superadministrador puede volver a abrir los registros
+    const handleReactivar = async () => {
+        if (!(await pedirConfirmacion({
+            titulo: "Reactivar registros",
+            mensaje: "El contador de solicitudes de hoy volverá a 0 y las personas podrán volver a registrarse. ¿Quieres continuar?",
+            textoConfirmar: "Reactivar",
+            tipo: "warning",
+        }))) return;
+        try {
+            await reactivarRegistros(); // el aviso de éxito o error lo muestra axios
+            cargar();
+        } catch {
+            // aviso ya mostrado
+        }
+    };
+
     if (cargando) return <SkeletonTable
         columns={7}
         label="Cargando solicitudes"
@@ -114,6 +136,23 @@ function PanelSolicitudes({ onCambioConteo }) {
     return (
         <>
             {error && <p className="error-texto" role="alert">{error}</p>}
+            {contador && (
+                <div className="btn-container" style={{ marginBottom: "1rem", alignItems: "center" }}>
+                    <p className="form-description" role="status" style={{ margin: 0 }}>
+                        Solicitudes hoy: <strong>{contador.hoy}/{contador.maximo}</strong>
+                        {contador.bloqueado && " · Los registros están bloqueados hasta mañana."}
+                    </p>
+                    {contador.bloqueado && esSuperadmin && (
+                        <Boton
+                            clase="btn-azul"
+                            icono="fa-solid fa-unlock"
+                            texto="Reactivar registros"
+                            titulo="Reiniciar el contador de hoy y volver a permitir registros"
+                            onClick={handleReactivar}
+                        />
+                    )}
+                </div>
+            )}
             <div className="table-responsive">
                 <table className="table">
                     <thead>
@@ -373,6 +412,25 @@ function PanelUsuarios() {
 
     useEffect(() => { cargar(); }, [cargar]);
 
+    // Círculo verde/rojo: se actualiza cada 30 s sin mostrar el esqueleto de carga
+    useEffect(() => {
+        const refrescar = async () => {
+            if (document.visibilityState === "hidden") return;
+            try {
+                const lista = await obtenerUsuarios();
+                if (Array.isArray(lista)) setUsuarios(lista);
+            } catch {
+                // se reintenta en la siguiente vuelta
+            }
+        };
+        const intervalo = window.setInterval(refrescar, 30000);
+        document.addEventListener("visibilitychange", refrescar);
+        return () => {
+            window.clearInterval(intervalo);
+            document.removeEventListener("visibilitychange", refrescar);
+        };
+    }, []);
+
     const pedirConfirmacion = useConfirm();
 
     // Los avisos de éxito y error de estas peticiones los muestra axios
@@ -427,9 +485,20 @@ function PanelUsuarios() {
                         </tr>
                     </thead>
                     <tbody>
-                        {datosPagina.length > 0 ? datosPagina.map((u) => (
+                        {datosPagina.length > 0 ? datosPagina.map((u) => {
+                            const esMiSesion = u.es_sesion_actual ?? u.id === usuarioActual?.id;
+                            const enLinea = Boolean(u.en_linea || esMiSesion);
+                            return (
                             <tr key={u.id}>
-                                <td>{u.name} {u.last_name}</td>
+                                <td>
+                                    <span
+                                        className={`punto-conexion ${enLinea ? "en-linea" : "fuera-de-linea"}`}
+                                        role="img"
+                                        aria-label={enLinea ? "En la página ahora" : "No está en la página"}
+                                        title={enLinea ? "En la página ahora" : "No está en la página"}
+                                    />
+                                    {u.name} {u.last_name}
+                                </td>
                                 <td>{u.email}</td>
                                 <td>
                                     {u.id === usuarioActual?.id || u.editable === false || (!esSuperadmin && u.roles?.some((r) => r.name === SUPERADMIN)) ? (
@@ -466,18 +535,24 @@ function PanelUsuarios() {
                                             disabled={u.editable === false}
                                             onClick={() => setUsuarioPassword(u)}
                                         />
-                                        <Boton
-                                            clase={u.is_active ? "btn-borrar" : "btn-2"}
-                                            icono={u.is_active ? "fa-solid fa-ban" : "fa-solid fa-circle-check"}
-                                            titulo={u.is_active ? "Desactivar usuario" : "Activar usuario"}
-                                            texto={u.is_active ? "Desactivar" : "Activar"}
-                                            disabled={u.id === usuarioActual?.id || u.editable === false}
-                                            onClick={() => handleToggleActivo(u)}
-                                        />
+                                        {esMiSesion ? (
+                                            // Nadie se desactiva a sí mismo: en su fila no hay botón
+                                            <span className="form-help-text sesion-actual">Esta es tu sesión actual</span>
+                                        ) : (
+                                            <Boton
+                                                clase={u.is_active ? "btn-borrar" : "btn-2"}
+                                                icono={u.is_active ? "fa-solid fa-ban" : "fa-solid fa-circle-check"}
+                                                titulo={u.is_active ? "Desactivar usuario" : "Activar usuario"}
+                                                texto={u.is_active ? "Desactivar" : "Activar"}
+                                                disabled={u.editable === false}
+                                                onClick={() => handleToggleActivo(u)}
+                                            />
+                                        )}
                                     </div>
                                 </td>
                             </tr>
-                        )) : (
+                            );
+                        }) : (
                             <tr>
                                 <td colSpan="5" style={{ textAlign: "center" }}>No hay usuarios registrados.</td>
                             </tr>
@@ -866,7 +941,18 @@ function PanelRoles() {
 // ---------- Panel principal ----------
 function AdministrationPanel() {
     const { tieneRol } = useAuth();
-    const [tabActiva, setTabActiva] = useState("solicitudes");
+    // /admin/:tab abre directamente una pestaña (las alertas llevan a /admin/copias-seguridad, /admin/usuarios...)
+    const { tab: tabDeLaRuta } = useParams();
+    const [tabActiva, setTabActiva] = useState(
+        TABS.some((t) => t.id === tabDeLaRuta) ? tabDeLaRuta : "solicitudes"
+    );
+
+    // Si la ruta cambia estando ya en el panel (clic en otra alerta), se cambia de pestaña
+    const [tabRutaAnterior, setTabRutaAnterior] = useState(tabDeLaRuta);
+    if (tabDeLaRuta !== tabRutaAnterior) {
+        setTabRutaAnterior(tabDeLaRuta);
+        if (TABS.some((t) => t.id === tabDeLaRuta)) setTabActiva(tabDeLaRuta);
+    }
     const [conteoSolicitudes, setConteoSolicitudes] = useState(0);
 
     const esSuperadmin = tieneRol(SUPERADMIN);

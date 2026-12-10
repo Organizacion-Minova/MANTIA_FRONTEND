@@ -196,7 +196,10 @@ function Formulario({ onCancel, onSuccess, categoriaEditar = null, usuarioId }) 
 }
 
 function CategoriasUbicacion() {
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("location-category.create");
+    const puedeEditar = tienePermiso("location-category.update");
+    const puedeEliminar = tienePermiso("location-category.delete");
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [categoriaAEditar, setCategoriaAEditar] = useState(null);
@@ -323,7 +326,7 @@ function CategoriasUbicacion() {
                             <th>Nombre</th>
                             <th>Descripción</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
+                            <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -339,6 +342,7 @@ function CategoriasUbicacion() {
                                     <td>{etiqueta_estado[cat.status]}</td>
                                     <td>
                                         <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 onClick={() => handleEditar(cat)}
@@ -346,12 +350,15 @@ function CategoriasUbicacion() {
                                                 icono={editarIcono}
                                                 iconoDark={editarIconoDark}
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 onClick={() => handleEliminar(cat.id)}
                                                 titulo="Eliminar registro"
                                                 icono={borrarIcono}
                                             />
+                                            )}
                                         </div>
                                     </td>
                                 </tr>
@@ -370,6 +377,7 @@ function CategoriasUbicacion() {
             </div>
             <div className="btn-container-page">
                 <div className="btn-container">
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -377,6 +385,7 @@ function CategoriasUbicacion() {
                         onClick={handleCrear}
                         titulo="Registrar nueva categoría"
                     />
+                    )}
                     <BotonLink
                         link="/ubications"
                         clase="btn-2"
@@ -392,7 +401,7 @@ function CategoriasUbicacion() {
                     totalDatos={categoriasFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <Formulario
                     key={`${usuarioId ?? "sin-usuario"}-${categoriaAEditar?.id ?? "nuevo"}`}
                     categoriaEditar={categoriaAEditar}

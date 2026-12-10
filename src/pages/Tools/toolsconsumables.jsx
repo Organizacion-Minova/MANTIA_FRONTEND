@@ -338,7 +338,10 @@ function obtenerCantidadSegunEstado(herramienta, estado) {
     return encontrado ? encontrado.stock : 0;
 }
 function ToolsConsumables(){
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("tool.create");
+    const puedeEditar = tienePermiso("tool.update");
+    const puedeEliminar = tienePermiso("tool.delete");
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     let[herramienta, setHerramienta] = useState([]);
@@ -524,7 +527,7 @@ function ToolsConsumables(){
                             <th>Ubicación</th>
                             <th>Categoría</th>
                             <th>Observaciones</th>
-                            <th>Acciones</th>
+                            <th>{puedeEditar || puedeEliminar ? "Acciones" : ""}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -555,6 +558,7 @@ function ToolsConsumables(){
                                         <td>{h.observations}</td>
                                         <td>
                                             <div className="btn-container__acciones">
+                                            {puedeEditar && (
                                             <BotonAccion
                                                 clase="btn-editar"
                                                 icono={editarIcono}
@@ -562,12 +566,15 @@ function ToolsConsumables(){
                                                 onClick={() => handleAbrirEditar(h)}
                                                 titulo="Editar herramienta"
                                             />
+                                            )}
+                                            {puedeEliminar && (
                                             <BotonAccion
                                                 clase="btn-borrar"
                                                 icono={borrarIcono}
                                                 onClick={() => handleEliminar(h.id)}
                                                 titulo="Eliminar herramienta"
                                             />
+                                            )}
                                             </div>
                                         </td>
                                     </tr>
@@ -588,6 +595,7 @@ function ToolsConsumables(){
             <div className="btn-container-page">
                 <div className="btn-container">
                     
+                    {puedeCrear && (
                     <Boton
                         clase="btn-azul"
                         img={agregarIcon}
@@ -595,6 +603,7 @@ function ToolsConsumables(){
                         onClick={handleAbrirCrear}
                         titulo="Agregar nueva herramienta"
                     />
+                    )}
                     <BotonLink
                         link="/consumables/tools/types"
                         clase="btn-2"
@@ -610,7 +619,7 @@ function ToolsConsumables(){
                     totalDatos={herramientasFiltradas.length}
                 />
             </div>
-            {mostrarFormulario && (
+            {mostrarFormulario && (puedeCrear || puedeEditar) && (
                 <Formulario 
                     key={`${usuarioId ?? "sin-usuario"}-${herramientaEditar?.id ?? "nuevo"}`}
                     onCancel={() => setMostrarFormulario(false)}

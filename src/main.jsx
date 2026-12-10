@@ -17,6 +17,7 @@ import MantiaInicio from "./pages/Index/index";
 import Login from './pages/login/login.jsx'
 import { AuthProvider, useAuth } from "./context/AuthContext.jsx";
 import EscuchaToasts from "./components/Alertas/EscuchaToasts.jsx";
+import EscuchaConflictosEdicion from "./components/Alertas/EscuchaConflictosEdicion.jsx";
 import RutaPrivada from "./components/RutaPrivada.jsx";
 import RutaConPermiso from "./components/RutaConPermiso.jsx";
 import LoadingScreen from "./components/LoadingScreen.jsx";
@@ -72,11 +73,20 @@ function LoadingGate({ children }) {
   return children;
 }
 
+// Modo sin conexión: el service worker guarda la aplicación para abrirla sin internet.
+// Solo en la versión de producción (en desarrollo Vite recarga los archivos todo el tiempo).
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
   <ToastProvider>
     <EscuchaToasts />
     <ConfirmProvider>
+    <EscuchaConflictosEdicion />
     <AuthProvider>
       <LoadingGate>
         <BrowserRouter>
@@ -128,6 +138,8 @@ createRoot(document.getElementById('root')).render(
               <Route path='gases/compare_gases' element={<RutaConPermiso permiso="gas-measurements.view"><CompararGases /></RutaConPermiso>} />
               <Route path='gases/gas_format/:id' element={<RutaConPermiso permiso="gas-measurements.view"><FormatoGases /></RutaConPermiso>} />
               <Route path='admin' element={<RutaConPermiso roles={["Superadministrador", "Jefe de mina"]}><AdministrationPanel /></RutaConPermiso>} />
+              {/* Abre el panel en una pestaña (ej: /admin/copias-seguridad desde una alerta) */}
+              <Route path='admin/:tab' element={<RutaConPermiso roles={["Superadministrador", "Jefe de mina"]}><AdministrationPanel /></RutaConPermiso>} />
               <Route path="*" element={<NotFound />} />
             </Route>
           </Routes>

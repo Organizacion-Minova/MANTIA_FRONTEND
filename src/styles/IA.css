@@ -187,3 +187,9 @@ border:1px solid var(--secundario);border-radius:2rem;transition:background .18s
 .mc-send img{width:1rem;height:1rem;object-fit:contain}
 .mc-link:hover{background:var(--hover-principal);transform:translateY(-1px)}
 .mc-link:focus-visible{outline:2px solid var(--secundario);outline-offset:2px}
+/* Micrófono para dictarle a la IA */
+.mc-mic{background:var(--contenedor);color:var(--secundario);border:1px solid var(--secundario)}
+.mc-mic:hover:not(:disabled){color:#fff}
+.mc-mic--escuchando{background:var(--rojo);border-color:var(--rojo);color:#fff;animation:mc-mic-pulso 1.2s ease-in-out infinite}
+@keyframes mc-mic-pulso{0%,100%{box-shadow:0 0 0 0 rgba(220,53,69,.45)}50%{box-shadow:0 0 0 7px rgba(220,53,69,0)}}
+@media (prefers-reduced-motion: reduce){.mc-mic--escuchando{animation:none}}

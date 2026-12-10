@@ -210,7 +210,17 @@ function PanelBackups() {
                                     {b.registros != null && <div className="form-help-text">{b.registros} registros</div>}
                                 </td>
                                 <td>{b.creado_por}</td>
-                                <td>{new Date(b.creado_en).toLocaleString("es-CO")}</td>
+                                <td>
+                                    {new Date(b.creado_en).toLocaleString("es-CO")}
+                                    {/* Las copias vencen a los días configurados en el servidor (BACKUP_DIAS_VIGENCIA) */}
+                                    {b.vencido ? (
+                                        <div><span className="badge badge-fuera">Vencido</span></div>
+                                    ) : b.dias_restantes != null && (
+                                        <div className="form-help-text">
+                                            Vence en {b.dias_restantes} {b.dias_restantes === 1 ? "día" : "días"}
+                                        </div>
+                                    )}
+                                </td>
                                 <td>{b.peso_kb} KB</td>
                                 <td title={b.hash}>{b.hash ? `${b.hash.slice(0, 12)}…` : "Sin huella (copia anterior)"}</td>
                                 <td>
@@ -221,8 +231,12 @@ function PanelBackups() {
                                         />
                                         {b.hash && (
                                             <Boton
-                                                clase="btn-editar" icono="fa-solid fa-rotate-left" titulo="Restaurar copia de seguridad"
-                                                onClick={(e) => { e.preventDefault(); abrirAccion("restaurar", b.archivo); }}
+                                                clase="btn-editar" icono="fa-solid fa-rotate-left"
+                                                titulo={b.vencido
+                                                    ? "Esta copia venció y ya no se puede restaurar. Elimínala y crea una nueva."
+                                                    : "Restaurar copia de seguridad"}
+                                                disabled={Boolean(b.vencido)}
+                                                onClick={(e) => { e.preventDefault(); if (!b.vencido) abrirAccion("restaurar", b.archivo); }}
                                             />
                                         )}
                                         <BotonAccion

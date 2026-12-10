@@ -420,3 +420,13 @@ html.resaltar-enlaces body a {
         height: 1.65rem;
     }
 }
+
+/* Reducir animaciones: lo activa MANTIA IA ("quita las animaciones") y se quita con "Restablecer" */
+html.reducir-animaciones *,
+html.reducir-animaciones *::before,
+html.reducir-animaciones *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+}

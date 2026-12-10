@@ -99,6 +99,8 @@ export default function ConstructorFormato({ editar = false }) {
     const [errores, setErrores] = useState({});
     const [enviando, setEnviando] = useState(false);
     const [formatoId, setFormatoId] = useState(null); 
+    // updated_at del formato al abrirlo: el backend lo usa para detectar ediciones simultáneas
+    const [versionCargada, setVersionCargada] = useState(null);
     const { advertencia, peligro } = useToast();
 
     useEffect(() => {
@@ -135,6 +137,7 @@ export default function ConstructorFormato({ editar = false }) {
 
                 if (editar) {
                     setFormatoId(f.id);
+                    setVersionCargada(f.updated_at ?? null);
                     setCode(f.code || "");
                     setVersion(f.version || "");
                     setValidFrom(f.valid_from ? f.valid_from.slice(0, 10) : "");
@@ -298,12 +301,14 @@ export default function ConstructorFormato({ editar = false }) {
         setEnviando(true);
         try {
             if (editar) {
-                await UpdateInspectionFormat(formatoId, datos);
+                await UpdateInspectionFormat(formatoId, { ...datos, version_cargada: versionCargada });
             } else {
                 await CreateInspectionFormat(datos);
             }
             navigate(`/equipment/cardequipment/${id}/inspection/complete`, { replace: true });
         } catch (error) {
+            // 409: otra persona con más prioridad lo guardó al mismo tiempo; el aviso con "Recargar" ya se mostró
+            if (error.response?.status === 409) return;
             if (error.response?.status === 422) {
                 advertencia(mensajeDeError(error, "Revisa los datos del formato."), "No se pudo guardar");
             } else {

@@ -69,7 +69,8 @@ export default function LlenarRegistroMaquina() {
                 [clave]: periodo.start,
                 ...contenido,
             });
-            navigate(rutaForm(id, kind, `/records/${guardado.id}`));
+            // Sin conexión queda guardado en el dispositivo (sin id todavía): se vuelve a la máquina
+            navigate(guardado?.pendiente_sincronizacion ? rutaMaquina(id) : rutaForm(id, kind, `/records/${guardado.id}`));
         } catch (err) {
             if (err.response?.status === 422) {
                 advertencia(mensajeDeError(err, "Revisa los datos del registro."), "No se pudo guardar");
