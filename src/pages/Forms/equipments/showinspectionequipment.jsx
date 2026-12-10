@@ -1,16 +1,13 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { Boton, BotonLink } from "../../../components/common/Button";
+import { BotonLink } from "../../../components/common/Button";
+import ExportDropdown from "../../../components/common/ExportDropdown";
 import { PageWelcome } from "../../../components/common/welcome";
 import SkeletonFormats from "../../../components/common/skeletons/SkeletonFormats";
 import FormatoPapel from "./formpaperequipment";
 import { GetInspection } from "../../../api/Equipmentsapi";
 import { formatearFechaCorta } from "../../../components/common/Validations";
 import { exportarInspeccionEquipoExcelUnitario, exportarInspeccionEquipoPdfUnitario } from "../../../api/Equipmentsapi";
-import excelIcon from "../../../assets/icons/excel.svg";
-import excelIconDark from "../../../assets/icons/excel2.svg";
-import pdfIcon from "../../../assets/icons/pdf.svg";
-import pdfIconDark from "../../../assets/icons/pdf2.svg";
 
 export default function VerInspeccion() {
     const { id, inspectionId } = useParams();
@@ -65,21 +62,21 @@ export default function VerInspeccion() {
                     texto="Formatos guardados"
                     titulo="Ver inspecciones preoperacionales guardadas"
                 />
-                <Boton
-                    clase="btn-3"
-                    img={excelIcon}
-                    imgDark={excelIconDark}
-                    texto="Exportar Excel"
-                    onClick={() => exportarInspeccionEquipoExcelUnitario(inspectionId, equipo.name, inspeccion.week_start)}
-                    titulo="Exportar inspección preoperacional en un archivo de Excel"
-                />
-                <Boton
-                    clase="btn-3"
-                    img={pdfIcon}
-                    imgDark={pdfIconDark}
-                    texto="Exportar PDF"
-                    onClick={() => exportarInspeccionEquipoPdfUnitario(inspectionId, equipo.name, inspeccion.week_start)}
-                    titulo="Exportar inspección preoperacional en un archivo PDF"
+                <ExportDropdown
+                    opciones={[
+                        {
+                            formato: "excel",
+                            texto: "Exportar Excel",
+                            onClick: () => exportarInspeccionEquipoExcelUnitario(inspectionId, equipo.name, inspeccion.week_start),
+                            titulo: "Exportar inspección preoperacional en un archivo de Excel",
+                        },
+                        {
+                            formato: "pdf",
+                            texto: "Exportar PDF",
+                            onClick: () => exportarInspeccionEquipoPdfUnitario(inspectionId, equipo.name, inspeccion.week_start),
+                            titulo: "Exportar inspección preoperacional en un archivo PDF",
+                        },
+                    ]}
                 />
                 
             </div>

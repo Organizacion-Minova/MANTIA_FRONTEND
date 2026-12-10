@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Boton, BotonAccion, BotonLink } from "../../components/common/Button";
+import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { obtenerMedicionesGases, crearMedicionGases, eliminarMedicionGases } from "../../api/gasMeasurement";
 import { useSearch } from "../../hooks/useSearch";
@@ -13,10 +14,6 @@ import borrarIcono from "../../assets/icons/borrar.svg";
 import verIcono from "../../assets/icons/ver.svg";
 import verIconoDark from "../../assets/icons/ver2.svg";
 import agregarIcon from "../../assets/icons/agregar.svg";
-import excelIcon from "../../assets/icons/excel.svg";
-import excelIconDark from "../../assets/icons/excel2.svg";
-import pdfIcon from "../../assets/icons/pdf.svg";
-import pdfIconDark from "../../assets/icons/pdf2.svg";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 
 const obtenerFechaLocalHoy = () => {
@@ -296,21 +293,21 @@ function Gases() {
                         texto="Comparar mediciones"
                         titulo="Ir a la página de Comparación de gases"
                     />
-                    <Boton
-                        clase="btn-3"
-                        img={excelIcon}
-                        imgDark={excelIconDark}
-                        texto="Exportar Excel"
-                        onClick={() => setShowRangoModal('excel')}
-                        titulo="Exportar en un archivo de Excel"
-                    />
-                    <Boton
-                        clase="btn-3"
-                        img={pdfIcon}
-                        imgDark={pdfIconDark}
-                        texto="Exportar PDF"
-                        onClick={() => setShowRangoModal('pdf')}
-                        titulo="Exportar en un archivo PDF"
+                    <ExportDropdown
+                        opciones={[
+                            {
+                                formato: "excel",
+                                texto: "Exportar Excel",
+                                onClick: () => setShowRangoModal("excel"),
+                                titulo: "Exportar en un archivo de Excel",
+                            },
+                            {
+                                formato: "pdf",
+                                texto: "Exportar PDF",
+                                onClick: () => setShowRangoModal("pdf"),
+                                titulo: "Exportar en un archivo PDF",
+                            },
+                        ]}
                     />
                   
                 </div>
