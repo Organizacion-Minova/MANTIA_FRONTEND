@@ -311,39 +311,40 @@ function CategoriasMaquinas(){
                         </tr>
                     </thead>
                     <tbody>
-                        {datosPagina.map((cat) => (
-                        <tr key={cat.id}>
-                            <td>{cat.name}</td>
-                            <td>{cat.description}</td>
-                            <td>{cat.status === "active" ? "Activo" : "Inactivo"}</td>
-                            <td>
-                                <div className="btn-container__acciones">
-                                    <BotonAccion
-                                        clase="btn-editar"
-                                        icono={editarIcono}
-                                        iconoDark={editarIconoDark}
-                                        onClick={() => handleAbrirEditar(cat)}
-                                        titulo="Editar categoría"
-                                    />
-                                    <BotonAccion
-                                        clase="btn-borrar"
-                                        icono={borrarIcono}
-                                        onClick={() => handleEliminar(cat.id)}
-                                        titulo="Eliminar categoría"
-                                    />
-                                    {hayFiltros && (
-                                        <BotonAccion
-                                            clase='btn-borrar'
-                                            icono={reestablecerFiltrosIcon}
-                                            texto="Borrar filtros"
-                                            onClick={handleBorrarFiltros}
-                                            titulo="Quitar la búsqueda y todos los filtros"
-                                        />
-                                    )}
-                                </div>
-                            </td>
-                        </tr>
-                        ))}
+                        {datosPagina.length > 0 ? (
+                            datosPagina.map((cat) => (
+                                <tr key={cat.id}>
+                                    <td>{cat.name}</td>
+                                    <td>{cat.description}</td>
+                                    <td>{cat.status === "active" ? "Activo" : "Inactivo"}</td>
+                                    <td>
+                                        <div className="btn-container__acciones">
+                                            <BotonAccion
+                                                clase="btn-editar"
+                                                icono={editarIcono}
+                                                iconoDark={editarIconoDark}
+                                                onClick={() => handleAbrirEditar(cat)}
+                                                titulo="Editar categoría"
+                                            />
+                                            <BotonAccion
+                                                clase="btn-borrar"
+                                                icono={borrarIcono}
+                                                onClick={() => handleEliminar(cat.id)}
+                                                titulo="Eliminar categoría"
+                                            />
+                                        </div>
+                                    </td>
+                                </tr>
+                            ))
+                        ) : (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay categorías de máquinas registradas"}
+                                </td>
+                            </tr>
+                        )}
                     </tbody>
                 </table>
            </div>

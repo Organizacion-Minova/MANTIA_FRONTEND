@@ -115,8 +115,14 @@ export default function InspeccionesEquipos() {
                         </tr>
                     </thead>
                     <tbody>
-                        {itemsFiltrados.length === 0 ? (
-                            <tr><td colSpan="4">No hay equipos para mostrar.</td></tr>
+                        {datosPagina.length === 0 ? (
+                            <tr>
+                                <td colSpan="4" style={{ textAlign: "center" }}>
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay equipos registrados"}
+                                </td>
+                            </tr>
                         ) : (
                             datosPagina.map((e) => (
                                 <tr key={e.id}>

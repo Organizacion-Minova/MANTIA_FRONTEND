@@ -1,8 +1,8 @@
 
 import "../../styles/terms.css";
 import "../../styles/Components.modules.css";
-import { Link } from "react-router-dom";
 import PublicLayout from "../../components/layout/PublicLayout.jsx";
+import PublicBackButton from "../../components/layout/PublicBackButton.jsx";
 import { useEffect, useState } from "react";
 import { PageWelcome } from "../../components/common/welcome"; 
 
@@ -68,7 +68,7 @@ function TermnsAndConditions() {
       <div className="mt-legal__encabezado">
         {/* //rutas */}
         <div className="mt-legal__ruta">
-          <Link to="/">Inicio</Link>
+          <PublicBackButton />
           <span aria-hidden="true">/</span>
           <span>Documentación legal</span>
         </div>

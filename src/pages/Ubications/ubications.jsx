@@ -438,7 +438,9 @@ function Ubicaciones() {
                         ) : (
                             <tr>
                                 <td colSpan="5" style={{ textAlign: "center" }}>
-                                    {hayFiltros ? "No se encontraron resultados" : "No hay ubicaciones registradas"}
+                                    {hayFiltros
+                                        ? "No se encontraron resultados para tu búsqueda o filtros"
+                                        : "No hay ubicaciones registradas"}
                                 </td>
                             </tr>
                         )}

@@ -3,7 +3,7 @@ import "../../styles/variables.css";
 import "../../styles/global.css";
 import "../../styles/Components.modules.css";
 import "../../styles/animations/login.css";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Boton, BotonAccion } from "../../components/common/Button";
 import loginImage from "../../assets/img/Mantia2..png";
 import AuthScene from "./AuthScene";
@@ -28,6 +28,7 @@ function ErrorCampo({ mensaje, id }) {
 
 const ResetPassword = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const { peligro, advertencia } = useToast();
     const [step, setStep] = useState(1); // 1: Pedir email, 2: Ingresar código, 3: Nueva contraseña
     const [email, setEmail] = useState("");
@@ -180,19 +181,30 @@ const ResetPassword = () => {
                                     <Captcha onToken={setCaptchaToken} reiniciar={reinicioCaptcha} />
 
                                     <Boton
-                                        clase="btn-azul"
+                                        clase="btn-azul auth-card-submit-button"
                                         texto={loading ? "Enviando código..." : "Enviar código de verificación"}
                                         disabled={loading}
                                         loading={loading}
                                     />
 
-                                    <div className="links-footer">
-                                        <span>
-                                            <Link to="/login">Volver al Inicio de Sesión</Link>
-                                        </span>
-                                        <span>
-                                        <Link to="/terms">Términos de uso</Link>
-                                        </span>
+                                    <div className="links-footer login-footer-links">
+                                        <div className="login-footer-auth-links">
+                                            <span>
+                                                <Link to="/login">Volver al inicio de sesión</Link>
+                                            </span>
+                                        </div>
+                                        <div className="login-footer-navigation-links">
+                                            <span>
+                                                <Link
+                                                    to="/terms"
+                                                    state={{
+                                                        returnTo: `${location.pathname}${location.search}${location.hash}`,
+                                                    }}
+                                                >
+                                                    Términos de uso
+                                                </Link>
+                                            </span>
+                                        </div>
                                     </div>
                                 </form>
                             </>
@@ -227,20 +239,23 @@ const ResetPassword = () => {
                                     </div>
 
                                     <Boton
-                                        clase="btn-azul"
+                                        clase="btn-azul auth-card-submit-button"
                                         texto="Continuar"
                                     />
 
-                                    <div className="links-footer">
-                                        <span
-                                            onClick={() => setStep(1)}
-                                            style={{ cursor: "pointer", color: "var(--color-primary)" }}
-                                        >
-                                            ¿No recibiste el código? Volver a enviar
-                                        </span>
-                                        <span>
-                                            <Link to="/login">Volver al Inicio de Sesión</Link>
-                                        </span>
+                                    <div className="links-footer login-footer-links">
+                                        <div className="login-footer-auth-links">
+                                            <button
+                                                type="button"
+                                                className="login-footer-action"
+                                                onClick={() => setStep(1)}
+                                            >
+                                                ¿No recibiste el código? Volver a enviar
+                                            </button>
+                                            <span>
+                                                <Link to="/login">Volver al inicio de sesión</Link>
+                                            </span>
+                                        </div>
                                     </div>
                                 </form>
                             </>
@@ -303,22 +318,25 @@ const ResetPassword = () => {
                                     </div>
 
                                     <Boton
-                                        clase="btn-azul"
+                                        clase="btn-azul auth-card-submit-button"
                                         texto={loading ? "Actualizando..." : "Actualizar Contraseña"}
                                         disabled={loading}
                                         loading={loading}
                                     />
 
-                                    <div className="links-footer">
-                                        <span
-                                            onClick={() => setStep(2)}
-                                            style={{ cursor: "pointer", color: "var(--color-primary)" }}
-                                        >
-                                            Volver a ingresar el código
-                                        </span>
-                                        <span>
-                                            <Link to="/login">Volver al Inicio de Sesión</Link>
-                                        </span>
+                                    <div className="links-footer login-footer-links">
+                                        <div className="login-footer-auth-links">
+                                            <button
+                                                type="button"
+                                                className="login-footer-action"
+                                                onClick={() => setStep(2)}
+                                            >
+                                                Volver a ingresar el código
+                                            </button>
+                                            <span>
+                                                <Link to="/login">Volver al inicio de sesión</Link>
+                                            </span>
+                                        </div>
                                     </div>
                                 </form>
                             </>

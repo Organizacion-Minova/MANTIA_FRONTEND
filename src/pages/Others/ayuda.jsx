@@ -1,11 +1,12 @@
 
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../../styles/Components.modules.css";
 import "../../styles/grid_content.css";
 import "../../styles/manual.css";
 import { useAuth } from "../../context/AuthContext.jsx";
 import AppLayout from "../../components/layout/AppLayout.jsx";
 import PublicLayout from "../../components/layout/PublicLayout.jsx";
+import PublicBackButton from "../../components/layout/PublicBackButton.jsx";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { BotonAccion } from "../../components/common/Button";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
@@ -440,8 +441,9 @@ const sugerenciasPublicas = ["Solicitar cuenta", "Olvidé mi contraseña", "Cód
 const sugerenciasPrivadas = ["Agregar herramienta", "Uso diario", "Medición de gases", "Exportar", "Perfil"];
 
 function Ayuda() {
-
     const { isAuthenticated } = useAuth();
+    const location = useLocation();
+    const returnTo = `${location.pathname}${location.search}${location.hash}`;
     const Layout = isAuthenticated ? AppLayout : PublicLayout;
     const [busqueda, setBusqueda] = useState("");
     const [categoriaActiva, setCategoriaActiva] = useState(null);
@@ -558,7 +560,7 @@ function Ayuda() {
             <div className="public-page help-grid">
                 <section className="help-intro">
                 <div className="mt-legal__ruta">
-                    <Link to="/">Inicio</Link>
+                    <PublicBackButton />
                     <span aria-hidden="true">/</span>
                     <span>Ayuda</span>
                 </div>
@@ -679,7 +681,12 @@ function Ayuda() {
                         Solicitar cuenta
                     </Link>
                     {botonManual}
-                    <Link className="btn-2" to="/about" title="Ir a acerca de">
+                    <Link
+                        className="btn-2"
+                        to="/about"
+                        state={{ returnTo }}
+                        title="Ir a acerca de"
+                    >
                         <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
                         Acerca de MANTIA
                     </Link>

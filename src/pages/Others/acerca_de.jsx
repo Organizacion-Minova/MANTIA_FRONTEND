@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import "../../styles/Components.modules.css";
 import "../../styles/grid_content.css";
 import { useAuth } from "../../context/AuthContext.jsx";
 import AppLayout from "../../components/layout/AppLayout.jsx";
 import PublicLayout from "../../components/layout/PublicLayout.jsx";
+import PublicBackButton from "../../components/layout/PublicBackButton.jsx";
 import { PageWelcome } from "../../components/common/welcome";
 import iconAbout from "../../assets/icons/acerca.svg";
 import iconAdmin from "../../assets/icons/admin.svg";
@@ -196,6 +197,9 @@ const equipoDesarrollo = [
 /* ---------------------------- componente ---------------------------- */
 
 function ContenidoAcerca({ isAuthenticated }) {
+    const location = useLocation();
+    const returnTo = `${location.pathname}${location.search}${location.hash}`;
+
     return (
         <div className={`public-page about-grid${isAuthenticated ? " about-grid-authenticated" : ""}`}>
              
@@ -204,7 +208,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                         
                  {!isAuthenticated && (
                 <div className="mt-legal__ruta">
-                    <Link to="/">Inicio</Link>
+                     <PublicBackButton />
                     <span aria-hidden="true">/</span>
                     <span>Acerca de</span>
                 </div>
@@ -424,7 +428,10 @@ function ContenidoAcerca({ isAuthenticated }) {
         Escríbenos
             </a> */}
 
-                <Link to="/help">
+                <Link
+                    to="/help"
+                    state={!isAuthenticated ? { returnTo } : undefined}
+                >
                     <button className="btn-2" title="ir a ayuda">
                         <IconoLocal icono={iconHelp} className="about-icon-inline" />
                         Ir a Ayuda

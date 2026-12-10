@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import "../../styles/variables.css";
 import "../../styles/global.css";
 import "../../styles/Components.modules.css";
@@ -51,6 +51,7 @@ import ocultarIconoDark from "../../assets/icons/ocultar2.svg"
 
 const Register = () => {
     const navigate = useNavigate();
+    const location = useLocation();
     const [formData, setFormData] = useState({
         nombre: "",
         apellido: "",
@@ -357,26 +358,35 @@ const Register = () => {
                                 />
                                 <label htmlFor="aceptaTerminos">Acepto los</label>
                                 <span>
-                                    <Link to="/terms">Términos de uso</Link>
+                                    <Link
+                                        to="/terms"
+                                        state={{
+                                            returnTo: `${location.pathname}${location.search}${location.hash}`,
+                                        }}
+                                    >
+                                        Términos de uso
+                                    </Link>
                                 </span>
                             </div>
 
                             <Boton
-                                clase="btn-azul"
+                                clase="btn-azul auth-card-submit-button"
                                 texto={loading ? "Registrando..." : "Registrarse"}
                                 disabled={loading}
                                 loading={loading}
                             />
 
-                            <div className="links-footer">
-                                <span>
-                                    ¿No recuerdas tu contraseña?{" "}
-                                    <Link to="/ResetPassword">Restablecer</Link>
-                                </span>
-                                <span>
-                                    ¿Ya tienes cuenta?{" "}
-                                    <Link to="/login">Iniciar sesión</Link>
-                                </span>
+                            <div className="links-footer login-footer-links">
+                                <div className="login-footer-auth-links">
+                                    <span>
+                                        ¿Olvidaste tu contraseña?{" "}
+                                        <Link to="/ResetPassword">Restablecerla</Link>
+                                    </span>
+                                    <span>
+                                        ¿Ya tienes cuenta?{" "}
+                                        <Link to="/login">Iniciar sesión</Link>
+                                    </span>
+                                </div>
                             </div>
                         </form>
                     </div>
