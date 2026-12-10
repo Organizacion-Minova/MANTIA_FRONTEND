@@ -284,7 +284,7 @@ function ContenidoAcerca({ isAuthenticated }) {
 
                     <div className="table-responsive">
                         <table
-                            className="table"
+                            className="table about-team-table"
                         >
                             <thead>
                                 <tr
@@ -322,17 +322,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                                                             persona.imagen
                                                         }
                                                         alt={`Avatar de ${persona.nombre}`}
-                                                        style={{
-                                                            width: "3.5rem",
-                                                            height: "3.5rem",
-                                                            borderRadius:
-                                                                "50%",
-                                                            objectFit:
-                                                                "cover",
-                                                            flexShrink: 0,
-                                                            border:
-                                                                "0.15rem solid var(--principal)",
-                                                        }}
+                                                        className="about-team-avatar"
                                                     />
 
                                                     <strong

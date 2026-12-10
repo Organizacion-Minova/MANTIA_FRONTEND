@@ -107,7 +107,7 @@ function Formulario({onCancel,onGuardado, herramientaEditar, usuarioId}){
             "Cantidad regular": stockRegular,
             "Cantidad mala": stockMalo,
             "Ubicación": locationId,
-            "Categoria": categoryId
+            "Categoría": categoryId
         })) return;
 
         const validarNombre = !esEdicion || nombre !== herramientaEditar.name;
@@ -212,10 +212,10 @@ function Formulario({onCancel,onGuardado, herramientaEditar, usuarioId}){
         >
             <div className="col-span-3">
                 <Text
-                    label='Codigo (opcional):'
+                    label='Código (opcional):'
                     id='codigo'
                     name='codigo'
-                    placeholder='Codigo de la herramienta'
+                    placeholder='Código de la herramienta'
                     value={codigo}
                     onChange={(e) => {
                         const valor = e.target.value;
@@ -461,7 +461,7 @@ function ToolsNoConsumables(){
                     onChange={(e) => setBusqueda(e.target.value)}
                     elementosPorPagina={elementosPorPagina}
                     setElementosPorPagina={setElementosPorPagina}
-                    placeholder="Buscar por codigo, nombre, categoria o ubicacion"
+                    placeholder="Buscar por código, nombre, categoría o ubicación"
                     filtrosAdicionales={
                         <>
                             <Select

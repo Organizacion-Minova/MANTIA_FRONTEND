@@ -444,7 +444,7 @@ export function CardMachine() {
                                         <div className="equipment-image-container">
                                             <img
                                                 src={obtenerUrlImagen(maquina.image)}
-                                                alt="Imagen de la maquina"
+                                                alt="Imagen de la máquina"
                                                 onError={(m) => {
                                                     m.currentTarget.onerror = null;
                                                     m.currentTarget.src = imagenPorDefecto;

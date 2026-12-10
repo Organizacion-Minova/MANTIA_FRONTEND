@@ -424,12 +424,74 @@
   min-width: 0;
 }
 .about-team { grid-area: equipo; min-width: 0; }
+/* Tabla del equipo: columnas fijas para que avatares y nombres queden en línea */
+.about-team-table {
+  table-layout: fixed;
+  min-width: 0;
+}
+.about-team-table th:first-child,
+.about-team-table td:first-child {
+  width: 65%;
+  text-align: left;
+  padding-left: 2rem;
+}
+.about-team-table th:last-child,
+.about-team-table td:last-child {
+  width: 35%;
+  text-align: center;
+}
 .about-team-member {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 1rem;
   min-width: 0;
+}
+.about-team-member strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-transform: capitalize;
+}
+.about-team-avatar {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 0.15rem solid var(--principal);
+}
+@media (max-width: 767px) {
+  .about-team-table {
+    min-width: 0;
+  }
+  .about-team-table th:first-child,
+  .about-team-table td:first-child {
+    padding-left: 1rem;
+  }
+  .about-team-member {
+    gap: 0.65rem;
+  }
+  .about-team-avatar {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+@media (max-width: 420px) {
+  .about-team-table th:first-child,
+  .about-team-table td:first-child {
+    width: 62%;
+    padding-left: 0.6rem;
+  }
+  .about-team-table th:last-child,
+  .about-team-table td:last-child {
+    width: 38%;
+    padding-left: 0.4rem;
+    padding-right: 0.4rem;
+  }
+  .about-team-avatar {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
 }
 .about-icon-mask {
   display: inline-block;
