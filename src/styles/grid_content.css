@@ -424,6 +424,32 @@
   min-width: 0;
 }
 .about-team { grid-area: equipo; min-width: 0; }
+.about-team-member {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  min-width: 0;
+}
+.about-icon-mask {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}
+.about-icon-inline {
+  width: 1em;
+  height: 1em;
+  margin-right: 0.25rem;
+  vertical-align: -0.12em;
+}
 /* Contacto y botón ocupan solo lo que necesitan, sin estirarse al alto del equipo */
 .about-contact { grid-area: contacto; min-width: 0; align-self: start; }
 .about-actions { grid-area: botones; min-width: 0; }

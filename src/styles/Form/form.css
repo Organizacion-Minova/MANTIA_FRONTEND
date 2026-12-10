@@ -351,6 +351,14 @@
     background: var(--contenedor);
 }
 
+.form-select-menu--portal {
+    position: fixed;
+}
+
+.form-select-menu--portal .form-select-options {
+    max-height: var(--form-select-options-max-height, 12rem);
+}
+
 .form-select-search,
 .form-select-option {
     width: 100%;

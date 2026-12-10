@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { PhotoIcon, XMarkIcon } from '@heroicons/react/24/solid';
 import { ChevronDownIcon } from '@heroicons/react/16/solid';
 import { Boton, BotonAccion } from '../../components/common/Button.jsx';
@@ -143,8 +144,10 @@ export function Select({ label, id, name, value, onChange, opciones = [], requir
     const [abierto, setAbierto] = useState(false);
     const [busqueda, setBusqueda] = useState("");
     const [indiceActivo, setIndiceActivo] = useState(0);
+    const [posicionMenu, setPosicionMenu] = useState(null);
     const contenedorRef = useRef(null);
     const botonRef = useRef(null);
+    const menuRef = useRef(null);
     const busquedaRef = useRef(null);
 
     const obtenerValor = (opcion) => typeof opcion === "object" ? opcion.valor : opcion;
@@ -164,11 +167,52 @@ export function Select({ label, id, name, value, onChange, opciones = [], requir
         if (abierto) busquedaRef.current?.focus();
     }, [abierto]);
 
+    useLayoutEffect(() => {
+        if (!abierto) return undefined;
+
+        const posicionarMenu = () => {
+            const boton = botonRef.current;
+            if (!boton) return;
+
+            const rect = boton.getBoundingClientRect();
+            const margen = 8;
+            const espacioAbajo = window.innerHeight - rect.bottom - 4;
+            const espacioArriba = rect.top - 4;
+            const abrirArriba = espacioAbajo < 248 && espacioArriba > espacioAbajo;
+            const espacioDisponible = Math.max(0, abrirArriba ? espacioArriba : espacioAbajo);
+            const ancho = Math.min(rect.width, window.innerWidth - margen * 2);
+
+            setPosicionMenu({
+                position: "fixed",
+                top: abrirArriba ? "auto" : rect.bottom + 4,
+                bottom: abrirArriba ? window.innerHeight - rect.top + 4 : "auto",
+                left: Math.max(margen, Math.min(rect.left, window.innerWidth - ancho - margen)),
+                width: ancho,
+                zIndex: 10002,
+                "--form-select-options-max-height": `${Math.max(0, espacioDisponible - 52)}px`,
+            });
+        };
+
+        posicionarMenu();
+        document.addEventListener("scroll", posicionarMenu, true);
+        window.addEventListener("resize", posicionarMenu);
+
+        return () => {
+            document.removeEventListener("scroll", posicionarMenu, true);
+            window.removeEventListener("resize", posicionarMenu);
+        };
+    }, [abierto]);
+
     useEffect(() => {
         if (!abierto) return undefined;
 
         const cerrarAlHacerClicFuera = (event) => {
-            if (!contenedorRef.current?.contains(event.target)) setAbierto(false);
+            if (
+                !contenedorRef.current?.contains(event.target) &&
+                !menuRef.current?.contains(event.target)
+            ) {
+                setAbierto(false);
+            }
         };
         document.addEventListener("mousedown", cerrarAlHacerClicFuera);
         return () => document.removeEventListener("mousedown", cerrarAlHacerClicFuera);
@@ -256,8 +300,12 @@ export function Select({ label, id, name, value, onChange, opciones = [], requir
                     <span>{opcionSeleccionada ? obtenerEtiqueta(opcionSeleccionada) : ""}</span>
                     <ChevronDownIcon aria-hidden="true" className="form-select-icon" />
                 </button>
-                {abierto && (
-                    <div className="form-select-menu">
+                {abierto && posicionMenu && createPortal(
+                    <div
+                        ref={menuRef}
+                        className="form-select-menu form-select-menu--portal"
+                        style={posicionMenu}
+                    >
                         <input
                             ref={busquedaRef}
                             type="search"
@@ -293,7 +341,8 @@ export function Select({ label, id, name, value, onChange, opciones = [], requir
                                 <p className="form-select-empty">No se encontraron opciones</p>
                             )}
                         </div>
-                    </div>
+                    </div>,
+                    document.body
                 )}
             </div>
         </div>

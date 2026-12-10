@@ -1,10 +1,10 @@
 .table-responsive {
     width: 100%;
     overflow-x: auto;
-    overflow-y: hidden;
+    overflow-y: visible;
     -webkit-overflow-scrolling: touch;
     box-shadow: 0 0.125rem 0.5rem var(--sombra-contenedor);
-     border-radius: 0.75rem;
+    border-radius: 0.75rem;
      
 }
 

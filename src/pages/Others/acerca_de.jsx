@@ -7,8 +7,35 @@ import AppLayout from "../../components/layout/AppLayout.jsx";
 import PublicLayout from "../../components/layout/PublicLayout.jsx";
 import PublicBackButton from "../../components/layout/PublicBackButton.jsx";
 import { PageWelcome } from "../../components/common/welcome";
+import iconAbout from "../../assets/icons/acerca.svg";
+import iconAdmin from "../../assets/icons/admin.svg";
+import iconBell from "../../assets/icons/campana.svg";
+import iconShield from "../../assets/icons/escudo.svg";
+import iconGas from "../../assets/icons/gases.svg";
+import iconHelp from "../../assets/icons/ayuda.svg";
+import iconInspection from "../../assets/icons/inspeccion.svg";
+import iconLocation from "../../assets/icons/ubicaciones.svg";
+import iconMachines from "../../assets/icons/maquinas.svg";
+import iconSend from "../../assets/icons/avion-papel.svg";
+import iconTools from "../../assets/icons/herramientas.svg";
+import iconView from "../../assets/icons/ver.svg";
+import iconDownload from "../../assets/icons/download.svg";
+import iconList from "../../assets/icons/lista.svg";
 
 /* ---------- pequeños bloques reutilizables de la página ---------- */
+
+function IconoLocal({ icono, className = "" }) {
+    return (
+        <span
+            aria-hidden="true"
+            className={`about-icon-mask ${className}`.trim()}
+            style={{
+                maskImage: `url("${icono}")`,
+                WebkitMaskImage: `url("${icono}")`,
+            }}
+        />
+    );
+}
 
 function Circulo({ icono, tamano = "2.75rem" }) {
     return (
@@ -22,11 +49,10 @@ function Circulo({ icono, tamano = "2.75rem" }) {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                fontSize: "1.1rem",
                 flexShrink: 0,
             }}
         >
-            <i className={icono}></i>
+            <IconoLocal icono={icono} />
         </div>
     );
 }
@@ -104,25 +130,25 @@ function FilaContacto({ icono, titulo, texto }) {
 
 const valores = [
     {
-        icono: "fa-solid fa-industry",
+        icono: iconMachines,
         titulo: "¿Qué es MANTIA?",
         texto:
             "Un sistema de mantenimiento e inventario de activos para el sector minero: máquinas, equipos, herramientas y ubicaciones controlados desde un solo lugar.",
     },
     {
-        icono: "fa-solid fa-bullseye",
+        icono: MisionIcon,
         titulo: "Misión",
         texto:
             "Optimizar el mantenimiento preventivo y correctivo y el control de repuestos y herramientas, reduciendo tiempos de parada y facilitando decisiones.",
     },
     {
-        icono: "fa-solid fa-eye",
+        icono: iconView,
         titulo: "Visión",
         texto:
             "Ser una herramienta de referencia para la digitalización del mantenimiento industrial y minero en pequeñas y medianas empresas del país.",
     },
     {
-        icono: "fa-solid fa-shield-halved",
+        icono: iconShield,
         titulo: "Seguridad y roles",
         texto:
             "Manejo de roles de usuario y monitoreo de protocolos, con trazabilidad sobre cada acción realizada dentro de la plataforma.",
@@ -130,12 +156,12 @@ const valores = [
 ];
 
 const funciones = [
-    { icono: "fa-solid fa-screwdriver-wrench", titulo: "Herramientas", texto: "Inventario por condición y aviso de stock bajo." },
-    { icono: "fa-solid fa-tractor", titulo: "Máquinas y equipos", texto: "Hoja de vida, estado, ubicación y ficha técnica." },
-    { icono: "fa-solid fa-clipboard-check", titulo: "Inspecciones", texto: "Preoperacionales y uso diario con firma." },
-    { icono: "fa-solid fa-wind", titulo: "Medición de gases", texto: "Registro diario y alerta si un gas sale de rango." },
-    { icono: "fa-solid fa-bell", titulo: "Alertas", texto: "Avisos según el rol de cada persona." },
-    { icono: "fa-solid fa-file-export", titulo: "Reportes", texto: "Exporta a PDF y Excel cuando lo necesites." },
+    { icono: iconTools, titulo: "Herramientas", texto: "Inventario por condición y aviso de stock bajo." },
+    { icono: iconMachines, titulo: "Máquinas y equipos", texto: "Hoja de vida, estado, ubicación y ficha técnica." },
+    { icono: iconInspection, titulo: "Inspecciones", texto: "Preoperacionales y uso diario con firma." },
+    { icono: iconGas, titulo: "Medición de gases", texto: "Registro diario y alerta si un gas sale de rango." },
+    { icono: iconBell, titulo: "Alertas", texto: "Avisos según el rol de cada persona." },
+    { icono: iconDownload, titulo: "Reportes", texto: "Exporta a PDF y Excel cuando lo necesites." },
 ];
 
 /* ----------------------- equipo de desarrollo ----------------------- */
@@ -235,7 +261,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                     }}
                 >
                     <h3>
-                        <i className="fa-solid fa-people-group"></i>{" "}
+                        <IconoLocal icono={iconAdmin} className="about-icon-inline" />{" "}
                         Equipo SENA
                     </h3>
 
@@ -257,79 +283,41 @@ function ContenidoAcerca({ isAuthenticated }) {
                     {/* ================= TABLA ================= */}
 
                     <div
-                        style={{
-                            width: "100%",
-                            overflowX: "auto",
-                        }}
+
                     >
                         <table
-                            style={{
-                                width: "100%",
-                                borderCollapse: "collapse",
-                                color: "var(--texto)",
-                                tableLayout: "fixed",
-                            }}
+                            className="table"
                         >
                             <thead>
                                 <tr
-                                    style={{
-                                        background:
-                                            "var(--principal)",
-                                        color: "var(--blanco)",
-                                    }}
+                                    
                                 >
                                     <th
-                                        style={{
-                                            width: "60%",
-                                            padding:
-                                                "1rem 1.2rem",
-                                            textAlign: "left",
-                                            fontSize: "1rem",
-                                        }}
                                     >
                                         Integrante
                                     </th>
 
                                     <th
-                                        style={{
-                                            width: "40%",
-                                            padding:
-                                                "1rem 1.2rem",
-                                            textAlign: "left",
-                                            fontSize: "1rem",
-                                        }}
                                     >
                                         Rol
                                     </th>
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody
+                                
+                            >
                                 {equipoDesarrollo.map(
                                     (persona) => (
                                         <tr
                                             key={
                                                 persona.nombre
                                             }
-                                            style={{
-                                                borderBottom:
-                                                    "0.0625rem solid var(--hover-principal)",
-                                            }}
                                         >
                                             <td
-                                                style={{
-                                                    padding:
-                                                        "1rem 1.2rem",
-                                                }}
                                             >
                                                 <div
-                                                    style={{
-                                                        display:
-                                                            "flex",
-                                                        alignItems:
-                                                            "center",
-                                                        gap: "1rem",
-                                                    }}
+                                                    className="about-team-member"
                                                 >
                                                     <img
                                                         src={
@@ -350,12 +338,6 @@ function ContenidoAcerca({ isAuthenticated }) {
                                                     />
 
                                                     <strong
-                                                        style={{
-                                                            fontSize:
-                                                                "1rem",
-                                                            color:
-                                                                "var(--texto)",
-                                                        }}
                                                     >
                                                         {
                                                             persona.nombre
@@ -365,14 +347,6 @@ function ContenidoAcerca({ isAuthenticated }) {
                                             </td>
 
                                             <td
-                                                style={{
-                                                    padding:
-                                                        "1rem 1.2rem",
-                                                    color:
-                                                        "var(--texto2)",
-                                                    fontSize:
-                                                        "1rem",
-                                                }}
                                             >
                                                 {persona.rol}
                                             </td>
@@ -397,14 +371,14 @@ function ContenidoAcerca({ isAuthenticated }) {
                     }}
                 >
                     <h3>
-                        <i className="fa-solid fa-address-card"></i>{" "}
+                        <IconoLocal icono={iconAbout} className="about-icon-inline" />{" "}
                         Contáctanos
                     </h3>
 
                     <br />
 
                     <FilaContacto
-                        icono="fa-solid fa-envelope"
+                        icono={iconSend}
                         titulo="Correo"
                         texto="MantiaCM@gmail.com"
                     />
@@ -416,7 +390,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                     /> */}
 
                     <FilaContacto
-                        icono="fa-solid fa-location-dot"
+                        icono={iconLocation}
                         titulo="Ubicación"
                         texto="Centro Nacional Minero, Sogamoso, Boyacá"
                     />
@@ -429,7 +403,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                     style={{ textAlign: "left", width: "100%", boxShadow: "var(--sombra-contenedor)" }}
                 >
                     <h3>
-                        <i className="fa-solid fa-list-check"></i>{" "}
+                        <IconoLocal icono={iconList} className="about-icon-inline" />{" "}
                         Qué puedes hacer en MANTIA
                     </h3>
                     <ul className="about-funciones">
@@ -459,7 +433,7 @@ function ContenidoAcerca({ isAuthenticated }) {
                     state={!isAuthenticated ? { returnTo } : undefined}
                 >
                     <button className="btn-2" title="ir a ayuda">
-                        <i className="fa-solid fa-circle-question"></i>
+                        <IconoLocal icono={iconHelp} className="about-icon-inline" />
                         Ir a Ayuda
                     </button>
                 </Link>

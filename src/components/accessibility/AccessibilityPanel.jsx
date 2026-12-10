@@ -12,7 +12,7 @@ import dejaLeerIcon from "../../assets/icons/deja-leer.svg";
 import reestablecerIcon from "../../assets/icons/reestablecer.svg";
 import negritaIcon from "../../assets/icons/negrita.svg";
 import resaltarIcon from "../../assets/icons/resaltar-enlaces.svg";
-import eyeIcon from "../../assets/icons/ver.svg";
+import eyeIcon from "../../assets/icons/mision.svg";
 import protanopiaIcon from "../../assets/icons/protanopia.svg";
 import deuteranopiaIcon from "../../assets/icons/deuteranopia.svg";
 import tritanopiaIcon from "../../assets/icons/paleta.svg";
