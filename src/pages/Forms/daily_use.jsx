@@ -283,7 +283,7 @@ function Formulario({onCancel, onGuardado, registroEditar, usuarioId, maquinaIdF
                                 ? maquinasFormulario.map((machine) => ({ valor: machine.id, etiqueta: machine.name }))
                                 : [{ valor: maquinaIdFija, etiqueta: "Máquina seleccionada" }])
                             : [
-                                { valor: "", etiqueta: "Seleccione una maquina" },
+                                { valor: "", etiqueta: "Seleccione una máquina" },
                                 ...maquinasFormulario.map((machine) => ({ valor: machine.id, etiqueta: machine.name })),
                             ]),
                     ]}

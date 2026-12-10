@@ -160,7 +160,7 @@ function RegistrosInspeccion() {
                     setElementosPorPagina={setElementosPorPagina}
                     rangoFecha={rangoFecha}
                     onRangoFechaChange={setRangoFecha}
-                    placeholder="Buscar por semana, por quien realizo la inspección o por versión del formato"
+                    placeholder="Buscar por semana, por quién realizó la inspección o por versión del formato"
                     filtrosAdicionales={
                         hayFiltros && (
                             <BotonAccion

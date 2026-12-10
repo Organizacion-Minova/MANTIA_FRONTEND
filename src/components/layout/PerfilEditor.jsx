@@ -364,7 +364,7 @@ function PerfilEditor({ vista: vistaInicial = "datos", onCerrar }) {
                                         clase="btn-2"
                                         img={fotoIcono}
                                         imgDark={fotoIconoDark}
-                                        texto={imgSrc || fotoGuardada ? "Nueva fotografia" : "Elegir foto"}
+                                        texto={imgSrc || fotoGuardada ? "Nueva fotografía" : "Elegir foto"}
                                         titulo="Elegir una foto de tu equipo"
                                         onClick={(e) => { e.preventDefault(); inputRef.current?.click(); }}
                                     />       
