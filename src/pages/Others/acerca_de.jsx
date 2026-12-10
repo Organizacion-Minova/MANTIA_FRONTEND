@@ -21,7 +21,7 @@ import iconTools from "../../assets/icons/herramientas.svg";
 import iconView from "../../assets/icons/ver.svg";
 import iconDownload from "../../assets/icons/download.svg";
 import iconList from "../../assets/icons/lista.svg";
-
+import MisionIcon from "../../assets/icons/mision.svg";
 /* ---------- pequeños bloques reutilizables de la página ---------- */
 
 function IconoLocal({ icono, className = "" }) {
