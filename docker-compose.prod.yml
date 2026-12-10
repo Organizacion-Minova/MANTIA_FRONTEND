@@ -1,0 +1,23 @@
+# Frontend de MANTIA en PRODUCCIÓN (independiente del backend).
+#   docker compose -f docker-compose.prod.yml up -d --build
+# CloudPanel: sitio Reverse Proxy (mantia.adso-dev-2026.tech) -> http://127.0.0.1:5172
+# La API se toma de VITE_API_URL al compilar (por defecto https://api-mantia.adso-dev-2026.tech).
+name: mantia-front
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: ${VITE_API_URL:-https://api-mantia.adso-dev-2026.tech}
+    image: mantia-web:prod
+    restart: unless-stopped
+    # Solo en 127.0.0.1: se entra por CloudPanel (con SSL)
+    ports:
+      - "${FRONT_BIND:-127.0.0.1}:${FRONT_PORT:-5172}:80"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,6 +1,6 @@
 # MANTIA - imagen de PRODUCCIÓN del frontend.
-# Etapa 1 compila React (npm run build). Etapa 2 sirve los archivos con Nginx
-# y reenvía /api, /sanctum y /storage al contenedor de Laravel (PHP-FPM).
+# Etapa 1 compila React (npm run build). Etapa 2 sirve los archivos con Nginx.
+# La dirección de la API se fija al compilar: --build-arg VITE_API_URL=https://api-mantia...
 
 # ---------- Etapa 1: compilar React ----------
 FROM node:22-alpine AS build
@@ -8,8 +8,8 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 COPY . .
-# Vacío = la API está en el mismo dominio que la página (Nginx la reenvía)
-ARG VITE_API_URL=""
+# Dirección pública de la API (backend en su propio dominio de CloudPanel)
+ARG VITE_API_URL=https://api-mantia.adso-dev-2026.tech""
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
 
