@@ -282,9 +282,7 @@ function ContenidoAcerca({ isAuthenticated }) {
 
                     {/* ================= TABLA ================= */}
 
-                    <div
-
-                    >
+                    <div className="table-responsive">
                         <table
                             className="table"
                         >
