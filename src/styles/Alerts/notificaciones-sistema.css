@@ -244,9 +244,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
 }
-.alerts-list::-webkit-scrollbar { width: 6px; }
-.alerts-list::-webkit-scrollbar-thumb { background: var(--borde-contenedor); border-radius: 6px; }
-
 .alerts-vacio {
     display: flex;
     flex-direction: column;

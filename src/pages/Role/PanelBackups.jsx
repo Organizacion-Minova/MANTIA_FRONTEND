@@ -58,7 +58,7 @@ function PanelBackups() {
     const { advertencia } = useToast();
     const { cargarUsuarioActual } = useAuth();
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual, elementosPorPagina, setElementosPorPagina } = usePaginacion(backups, 10);
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(backups, 10);
 
     const cargar = useCallback(async () => {
         setCargando(true);
@@ -253,19 +253,15 @@ function PanelBackups() {
                         )}
                     </tbody>
                 </table>
+            </div>
 
-                <div className="roles-actions">
-                    <Paginacion
-                        paginaActual={paginaActual}
-                        totalPaginas={totalPaginas}
-                        setPaginaActual={setPaginaActual}
-                        elementosPorPagina={elementosPorPagina}
-                        setElementosPorPagina={setElementosPorPagina}
-                        mostrarSelectorEnPaginacion
-                        totalDatos={backups.length}
-                    />
-                </div>
-               
+            <div className="roles-actions">
+                <Paginacion
+                    paginaActual={paginaActual}
+                    totalPaginas={totalPaginas}
+                    setPaginaActual={setPaginaActual}
+                    totalDatos={backups.length}
+                />
             </div>
 
             {accion && (

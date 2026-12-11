@@ -196,14 +196,14 @@ function PanelSolicitudes({ onCambioConteo }) {
                         )}
                     </tbody>
                 </table>
-                <div className="roles-actions">
-                    <Paginacion
-                        paginaActual={paginaActual}
-                        totalPaginas={totalPaginas}
-                        setPaginaActual={setPaginaActual}
-                        totalDatos={solicitudes.length}
-                    />
-                </div>
+            </div>
+            <div className="roles-actions">
+                <Paginacion
+                    paginaActual={paginaActual}
+                    totalPaginas={totalPaginas}
+                    setPaginaActual={setPaginaActual}
+                    totalDatos={solicitudes.length}
+                />
             </div>
         </>
     );
