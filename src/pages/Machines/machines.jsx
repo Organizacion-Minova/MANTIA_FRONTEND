@@ -815,7 +815,7 @@ function Maquinas(){
                         titulo="Agregar nueva máquina"
                     />
                     )}
-                    {tienePermiso("machine-category.update") && (
+                    {tienePermiso("machine-category.view") && (
                     <BotonLink
                         link="/machines/categoriesmachines"
                         clase="btn-2"

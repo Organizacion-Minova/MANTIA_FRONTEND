@@ -434,7 +434,7 @@ function AppLayout({ children }) {
                                     </li>
                                 )}
                                 {/* Gestión de ubicaciones: Superadministrador, Jefe de mina y SST (manual, Anexo A) */}
-                                {tienePermiso("location.update") && (
+                                {tienePermiso("location.view") && (
                                     <li>
                                         <NavLink to="/ubications" title="Ir a ubicaciones">
                                             <img className="sidebar__icon" src={ubicacionesIcon} alt="" aria-hidden="true" />
