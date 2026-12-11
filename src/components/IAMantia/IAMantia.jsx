@@ -12,7 +12,8 @@
    ===================================================================== */
 import { Fragment, useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { esRutaPermitida, sugerenciasPorPantalla } from '../../utils/sugerenciasIA';
+import { esRutaPermitida, sugerenciasPorPantalla, ENLACE_PDF_MANUAL } from '../../utils/sugerenciasIA';
+import { descargarManualPdf } from '../../api/manual';
 import TarjetaAccion from './TarjetaAccion.jsx';
 import BotonDictar from './BotonDictar.jsx';
 import { aplicarAccionCliente } from '../../utils/preferenciasVisuales';
@@ -123,8 +124,17 @@ export default function IAMantia({
   }, []);
 
   // Lleva al usuario a la pantalla del enlace. En celular se cierra el chat para que vea la página.
+  // El enlace especial /manual/pdf no navega: descarga el manual de su rol en PDF.
   const irA = useCallback(
     (ruta) => {
+      if (ruta === ENLACE_PDF_MANUAL) {
+        descargarManualPdf().catch(() => {
+          actualizar((p) => ({
+            mensajes: [...p.mensajes, { id: nuevoId(), rol: 'ia', texto: 'No pude descargar el manual. Intenta de nuevo o usa **Exportar PDF** en el manual.', hora: hora(), excluir: true }],
+          }));
+        });
+        return;
+      }
       navigate(ruta);
       if (window.matchMedia('(max-width: 600px)').matches) setAbierto(false);
     },

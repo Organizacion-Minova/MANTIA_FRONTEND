@@ -101,7 +101,11 @@ const RUTAS_PERMITIDAS = [
     /^\/gases\/gas_format\/\d+(?:\/.*)?$/i,
 ];
 
+// Enlace especial: en el chat no navega, descarga el manual en PDF (ver IAMantia.jsx).
+export const ENLACE_PDF_MANUAL = '/manual/pdf';
+
 export function esRutaPermitida(ruta = '') {
+    if (ruta === ENLACE_PDF_MANUAL) return true;
     const rutaNormalizada = normalizarRuta(ruta);
     return RUTAS_PERMITIDAS.some((patron) => patron.test(rutaNormalizada));
 }
