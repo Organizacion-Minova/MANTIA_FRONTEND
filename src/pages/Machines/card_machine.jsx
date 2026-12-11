@@ -307,7 +307,7 @@ export function CardMachine() {
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
     const [consumibleEditar, setConsumibleEditar] = useState(null);
 
-    const { datosPagina, paginaActual, totalPaginas, setPaginaActual} = usePaginacion(items,7)
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = usePaginacion(items, 7);
 
     const cargar = useCallback(async () => {
         try {
@@ -538,7 +538,7 @@ export function CardMachine() {
                                 totalPaginas={totalPaginas}
                                 setPaginaActual={setPaginaActual}
                                 totalDatos={items.length}
-                                                            />
+                            />
 
                         </div>
                         
