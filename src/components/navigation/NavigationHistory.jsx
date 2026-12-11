@@ -40,7 +40,9 @@ function NavigationHistory() {
 
                     return (
                         <li
-                            key={entrada.locationKey ?? entrada.pathname}
+                            // Al recargar la página React Router da la clave "default" a cada entrada,
+                            // así que se combina con la posición para que nunca se repita
+                            key={`${indice}-${entrada.locationKey ?? entrada.pathname}`}
                             className="navigation-history__item"
                         >
                             {indice > 0 && (
