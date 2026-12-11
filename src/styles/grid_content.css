@@ -647,7 +647,6 @@
   top: 6rem; /* debajo de la barra superior */
   max-height: calc(100vh - 7rem);
   overflow-y: auto;
-  scrollbar-width: thin;
 }
 .help-lateral .help-category-list { gap: 0.6rem; }
 .help-lateral .help-category-list .date { padding: 0.7rem 1rem; }

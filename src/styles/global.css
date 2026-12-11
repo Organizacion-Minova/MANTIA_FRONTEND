@@ -315,6 +315,7 @@
 
 .sidebar::-webkit-scrollbar-thumb {
     background: var(--hover-principal);
+    border: 0;
     border-radius: 6px;
 }
 
