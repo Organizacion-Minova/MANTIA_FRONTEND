@@ -844,10 +844,6 @@ function Ayuda() {
 
             <div className="btn-container help-actions">
                 {botonManual}
-                <Link className="btn-2" to="/about" title="Ir a acerca de">
-                    <i className="fa-solid fa-info-circle" aria-hidden="true"></i>
-                    Acerca de MANTIA
-                </Link>
             </div>
         </div>
         </Layout>

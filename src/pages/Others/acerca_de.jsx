@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link, useLocation } from "react-router-dom";
 import "../../styles/Components.modules.css";
 import "../../styles/grid_content.css";
 import { useAuth } from "../../context/AuthContext.jsx";
@@ -12,7 +11,6 @@ import iconAdmin from "../../assets/icons/admin.svg";
 import iconBell from "../../assets/icons/campana.svg";
 import iconShield from "../../assets/icons/escudo.svg";
 import iconGas from "../../assets/icons/gases.svg";
-import iconHelp from "../../assets/icons/ayuda.svg";
 import iconInspection from "../../assets/icons/inspeccion.svg";
 import iconLocation from "../../assets/icons/ubicaciones.svg";
 import iconMachines from "../../assets/icons/maquinas.svg";
@@ -197,8 +195,6 @@ const equipoDesarrollo = [
 /* ---------------------------- componente ---------------------------- */
 
 function ContenidoAcerca({ isAuthenticated }) {
-    const location = useLocation();
-    const returnTo = `${location.pathname}${location.search}${location.hash}`;
 
     return (
         <div className={`public-page about-grid${isAuthenticated ? " about-grid-authenticated" : ""}`}>
@@ -416,15 +412,6 @@ function ContenidoAcerca({ isAuthenticated }) {
         Escríbenos
             </a> */}
 
-                <Link
-                    to="/help"
-                    state={!isAuthenticated ? { returnTo } : undefined}
-                >
-                    <button className="btn-2" title="ir a ayuda">
-                        <IconoLocal icono={iconHelp} className="about-icon-inline" />
-                        Ir a Ayuda
-                    </button>
-                </Link>
 
             </div>
 

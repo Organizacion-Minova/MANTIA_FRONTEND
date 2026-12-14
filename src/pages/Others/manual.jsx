@@ -487,10 +487,7 @@ export default function PaginaManual() {
                             Iniciar sesión
                         </Link>
                     )}
-                    <Link className="btn-2" to="/help" title="Ir al centro de ayuda">
-                        <i className="fa-solid fa-circle-question" aria-hidden="true"></i>
-                        Ir a Ayuda
-                    </Link>
+
                 </div>
             </div>
         </Layout>
