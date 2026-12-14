@@ -87,7 +87,7 @@ function Searcher({
                         )}
                         {mostrarSelectorPagina && (
                             <Select
-                                label="Filas por tabla"
+                                label="Filas por página"
                                 id={idTamanoPagina}
                                 name={idTamanoPagina}
                                 value={String(elementosPorPagina)}

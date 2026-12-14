@@ -72,7 +72,7 @@
   max-height: calc(100vh - 7rem);
 }
 .manual-indice > ul,
-.manual-indice .manual-busqueda { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+.manual-indice .manual-busqueda { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 .manual-indice .manual-busqueda { display: flex; flex-direction: column; }
 
 .manual-capitulo,

@@ -217,6 +217,7 @@ function Ubicaciones() {
     const puedeCrear = tienePermiso("location.create");
     const puedeEditar = tienePermiso("location.update");
     const puedeEliminar = tienePermiso("location.delete");
+    const puedeVerCategorias = tienePermiso("location-category.view");
     const { peligro } = useToast();
     const usuarioId = usuario?.id;
     const [mostrarFormulario, setMostrarFormulario] = useState(false);
@@ -465,13 +466,15 @@ function Ubicaciones() {
                         titulo="Registrar nueva ubicación"
                     />
                     )}
-                    <BotonLink
-                        link="/ubications/categoriesubications"
-                        clase="btn-2"
-                        img={listaIcon}
-                        texto="Categorías Ubicaciones"
-                        titulo="Ir a la página de Categorías Ubicaciones"
-                    />
+                    {puedeVerCategorias && (
+                        <BotonLink
+                            link="/ubications/categoriesubications"
+                            clase="btn-2"
+                            img={listaIcon}
+                            texto="Categorías Ubicaciones"
+                            titulo="Ir a la página de Categorías Ubicaciones"
+                        />
+                    )}
                 </div>
                 <Paginacion
                     paginaActual={paginaActual}

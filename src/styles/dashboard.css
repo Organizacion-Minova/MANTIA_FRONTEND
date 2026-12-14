@@ -530,37 +530,6 @@
     grid-template-columns: 1fr;
   }
 }
-.attention-items__list::-webkit-scrollbar {
-    width: 8px;
-}
-
-
-.attention-items__list::-webkit-scrollbar-thumb {
-    background: var(--hover-editar);
-    border-radius: 8px;
-}
-
-.attention-items__list::-webkit-scrollbar-corner {
-    background: transparent;
-}
-
-.gases-carousel__charts::-webkit-scrollbar-thumb {
-    background: var(--hover-editar);
-    border-radius: 8px;
-}
-.gases-carousel__charts::-webkit-scrollbar {
-    width: 8px;
-}
-
-
-.locations-summary__list::-webkit-scrollbar-thumb {
-    background: var(--hover-editar);
-    border-radius: 8px;
-}
-.locations-summary__list::-webkit-scrollbar {
-    width: 8px;
-}
-
 .donut-chart {
   position: relative;
   width: 7rem;

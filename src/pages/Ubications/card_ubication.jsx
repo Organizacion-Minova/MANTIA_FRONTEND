@@ -6,8 +6,8 @@ import ExportDropdown from "../../components/common/ExportDropdown";
 import { PageWelcome, Searcher } from "../../components/common/welcome";
 import { Select } from "../../components/common/forms";
 import { useSearch } from "../../hooks/useSearch";
-import LoadingScreen from "../../components/LoadingScreen";
 import { usePaginacion, Paginacion } from "../../components/common/Paginacion";
+import SkeletonTable from "../../components/common/skeletons/SkeletonTable";
 import { useToast } from "../../context/ToastContext.jsx";
 import reestablecerFiltrosIcon from "../../assets/icons/reestablecerFiltros.svg";
 import {
@@ -129,44 +129,33 @@ function CondicionesHerramienta({ herramienta, filtroCondicion = "" }) {
     );
 }
 
-function TarjetaResumen({ titulo, valor, alerta = false }) {
-    return (
-        <div className="summary-card">
-            <h3 className="summary-card__title">{titulo}</h3>
-            <p
-                className={`summary-card__total ${
-                    alerta && valor > 0 ? "ubicacion-fuera-rango" : ""
-                }`}
-            >
-                {valor}
-            </p>
-        </div>
-    );
-}
+// function TarjetaResumen({ titulo, valor, alerta = false }) {
+//     return (
+//         <div className="summary-card">
+//             <h3 className="summary-card__title">{titulo}</h3>
+//             <p
+//                 className={`summary-card__total ${
+//                     alerta && valor > 0 ? "ubicacion-fuera-rango" : ""
+//                 }`}
+//             >
+//                 {valor}
+//             </p>
+//         </div>
+//     );
+// }
 
-function TablaInventario({ filas, vacio, reiniciar, acciones }) {
-    const {
-        datosPagina,
-        paginaActual,
-        totalPaginas,
-        setPaginaActual,
-        elementosPorPagina,
-        setElementosPorPagina,
-    } = usePaginacion(filas, 10);
-
-    useEffect(() => {
-        setPaginaActual(1);
-    }, [reiniciar, setPaginaActual]);
+function TablaInventario({ filas, vacio, acciones, paginacion }) {
+    const { datosPagina, paginaActual, totalPaginas, setPaginaActual } = paginacion;
 
     return (
         <section className="ubicacion-seccion">
-            <h3 className="ubicacion-seccion__titulo">
+            {/* <h3 className="ubicacion-seccion__titulo">
                 <i
                     className="fa-solid fa-boxes-stacked"
                     aria-hidden="true"
                 ></i>{" "}
                 Inventario de la ubicación ({filas.length})
-            </h3>
+            </h3> */}
 
             <div className="table-responsive">
                 <table className="table">
@@ -207,9 +196,6 @@ function TablaInventario({ filas, vacio, reiniciar, acciones }) {
                     paginaActual={paginaActual}
                     totalPaginas={totalPaginas}
                     setPaginaActual={setPaginaActual}
-                    elementosPorPagina={elementosPorPagina}
-                    setElementosPorPagina={setElementosPorPagina}
-                    mostrarSelectorEnPaginacion
                     totalDatos={filas.length}
                 />
                 
@@ -590,6 +576,20 @@ export function CardUbication() {
     const filas = itemsFiltradosPorEstado.map((item) =>
         construirFila(item, filtroCondicion)
     );
+    const {
+        datosPagina,
+        paginaActual,
+        totalPaginas,
+        setPaginaActual,
+        elementosPorPagina,
+        setElementosPorPagina,
+    } = usePaginacion(filas, 10);
+    const paginacion = {
+        datosPagina,
+        paginaActual,
+        totalPaginas,
+        setPaginaActual,
+    };
 
     const hayFiltros =
         busqueda.trim() !== "" ||
@@ -602,6 +602,10 @@ export function CardUbication() {
         JSON.stringify(filtrosEspeciales) +
         filtroCondicion +
         filtroTipoActivo;
+
+    useEffect(() => {
+        setPaginaActual(1);
+    }, [claveFiltros, setPaginaActual]);
 
     const limpiarFiltros = () => {
         setBusqueda("");
@@ -622,7 +626,19 @@ export function CardUbication() {
     );
 
     if (cargando) {
-        return <LoadingScreen indeterminado />;
+        return (
+            <SkeletonTable
+                header={
+                    <PageWelcome
+                        titulo="CARGANDO UBICACIÓN"
+                        descripcion="Cargando inventario de la ubicación."
+                        mostrarHistorial={true}
+                    />
+                }
+                columns={COLUMNAS.length}
+                label="Cargando inventario de la ubicación"
+            />
+        );
     }
 
     if (error || !datos) {
@@ -680,6 +696,8 @@ export function CardUbication() {
                     <Searcher
                         value={busqueda}
                         onChange={(e) => setBusqueda(e.target.value)}
+                        elementosPorPagina={elementosPorPagina}
+                        setElementosPorPagina={setElementosPorPagina}
                         placeholder="Buscar por tipo, código, nombre, categoría, responsable o estado"
                         filtrosAdicionales={
                             <div className="btn-container">
@@ -752,7 +770,7 @@ export function CardUbication() {
             </header>
 
             <div className="ubicacion-contenido">
-                <div className="ubicacion-info">
+                {/* <div className="ubicacion-info">
                     <div className="ubicacion-info__dato">
                         <strong>Categoría:</strong>{" "}
                         <span>
@@ -764,7 +782,7 @@ export function CardUbication() {
                         <strong>Estado:</strong>{" "}
                         <InsigniaEstado estado={ubicacion.estado} />
                     </div>
-                </div>
+                </div> */}
 
                 {sinAcceso ? (
                     <p>
@@ -773,7 +791,7 @@ export function CardUbication() {
                     </p>
                 ) : (
                     <>
-                        <div className="ubicacion-resumen">
+                        {/* <div className="ubicacion-resumen">
                             {resumen.maquinas !== null && (
                                 <TarjetaResumen
                                     titulo="Máquinas"
@@ -808,16 +826,16 @@ export function CardUbication() {
                                     valor={resumen.activos ?? 0}
                                 />
                             )}
-                        </div>
+                        </div> */}
 
                         <TablaInventario
                             filas={filas}
+                            paginacion={paginacion}
                             vacio={
                                 hayFiltros
                                     ? "No se encontraron resultados para tu búsqueda o filtros"
                                     : "No hay elementos registrados en esta ubicación"
                             }
-                            reiniciar={claveFiltros}
                             acciones={
                                 <div className="ubicacion-seccion__acciones">
                                     <div className="footer-btns">

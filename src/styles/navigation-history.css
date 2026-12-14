@@ -187,9 +187,6 @@
         justify-content: safe center;
         overflow-x: auto;
         overflow-y: hidden;
-       
-        scrollbar-width: thin;
-        scrollbar-color: var(--borde-contenedor) transparent;
     }
 
     .navigation-history__item {

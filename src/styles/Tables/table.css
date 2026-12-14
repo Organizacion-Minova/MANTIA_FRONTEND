@@ -47,6 +47,16 @@ tbody td {
     vertical-align: middle;
     text-align: center;
 }
+
+.table tbody tr {
+    height: 4.25rem;
+}
+
+.table tbody td {
+    height: 4.25rem;
+    box-sizing: border-box;
+    overflow-wrap: anywhere;
+}
 tbody tr:hover { 
     background: var(--hover);
 }

@@ -104,11 +104,11 @@ createRoot(document.getElementById('root')).render(
 
             <Route path="/*" element={<RutaPrivada><App /></RutaPrivada>}>
               <Route path='dashboard' element={<Dashboard />} />
-              <Route path='ubications' element={<RutaConPermiso permiso="location.update"><Ubicaciones /></RutaConPermiso>} />
-              <Route path='ubications/categoriesubications' element={<RutaConPermiso permiso="location-category.update"><CategoriasUbicacion /></RutaConPermiso>} />
-               <Route path='ubications/cardubication/:id' element={<RutaConPermiso permiso="location.update"><CardUbication /></RutaConPermiso>} />
+              <Route path='ubications' element={<RutaConPermiso permiso="location.view"><Ubicaciones /></RutaConPermiso>} />
+              <Route path='ubications/categoriesubications' element={<RutaConPermiso permiso="location-category.view"><CategoriasUbicacion /></RutaConPermiso>} />
+              <Route path='ubications/cardubication/:id' element={<RutaConPermiso permiso="location.view"><CardUbication /></RutaConPermiso>} />
               <Route path='machines' element={<RutaConPermiso permiso="machine.view"><Maquinas /></RutaConPermiso>} />
-              <Route path='machines/categoriesmachines' element={<RutaConPermiso permiso="machine-category.update"><CategoriasMaquinas /></RutaConPermiso>} />
+              <Route path='machines/categoriesmachines' element={<RutaConPermiso permiso="machine-category.view"><CategoriasMaquinas /></RutaConPermiso>} />
               <Route path='machines/cardMachine/:id' element={<RutaConPermiso permiso="machine.view"><CardMachine /></RutaConPermiso>} />
               <Route path="machines/cardMachine/:id/:kind/complete" element={<RutaConPermiso permiso="inspection.create"><LlenarRegistroMaquina /></RutaConPermiso>} />
               <Route path="machines/cardMachine/:id/:kind/questions" element={<RutaConPermiso permiso="inspection.update"><ConstructorFormatoMaquina /></RutaConPermiso>} />

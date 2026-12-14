@@ -10,6 +10,7 @@ import { exportarGasExcelRango, exportarGasPdfRango } from "../../api/gasMeasure
 import { useToast } from "../../context/ToastContext.jsx";
 import { Form, Date as InputDate } from "../../components/common/forms";
 import { useConfirm } from "../../context/ConfirmContext.jsx";
+import { useAuth } from "../../context/AuthContext.jsx";
 import borrarIcono from "../../assets/icons/borrar.svg";
 import verIcono from "../../assets/icons/ver.svg";
 import verIconoDark from "../../assets/icons/ver2.svg";
@@ -114,6 +115,8 @@ function RangoFormModal({ tipo, onCancel, onSuccess, mediciones }) {
 }
 
 function Gases() {
+    const { tienePermiso } = useAuth();
+    const puedeCrear = tienePermiso("gas-measurements.create");
     const [mediciones, setMediciones] = useState([]);
     const [cargando, setCargando] = useState(true);
     const [showRangoModal, setShowRangoModal] = useState(null);
@@ -273,18 +276,20 @@ function Gases() {
             </div>
             <div className="btn-container-page">
                 <div className="btn-container">
-                    <Boton
-                        clase="btn-azul"
-                        img={agregarIcon}
-                        texto="Nueva Medición"
-                        onClick={handleCrear}
-                        disabled={yaExisteMedicionHoy}
-                        titulo={
-                            yaExisteMedicionHoy
-                                ? "Ya existe una medición registrada para hoy"
-                                : "Registrar nueva medición de gases"
-                        }
-                    />
+                    {puedeCrear && (
+                        <Boton
+                            clase="btn-azul"
+                            img={agregarIcon}
+                            texto="Nueva Medición"
+                            onClick={handleCrear}
+                            disabled={yaExisteMedicionHoy}
+                            titulo={
+                                yaExisteMedicionHoy
+                                    ? "Ya existe una medición registrada para hoy"
+                                    : "Registrar nueva medición de gases"
+                            }
+                        />
+                    )}
 
                       <BotonLink
                         link="/gases/compare_gases"

@@ -271,7 +271,8 @@ function FormularioGases({ detalle, onCancel, onSuccess, usuarioId }) {
 
 export function FormatoGases() {
     const { advertencia } = useToast();
-    const { usuario } = useAuth();
+    const { usuario, tienePermiso } = useAuth();
+    const puedeEditar = tienePermiso("gas-measurements.update");
     const usuarioId = usuario?.id;
     const { id } = useParams();
     const [medicion, setMedicion] = useState(null);
@@ -287,7 +288,7 @@ export function FormatoGases() {
     );
 
     const puedeGestionarFirmaCampo = (campo) => {
-        if (!medicion) return false;
+        if (!medicion || !puedeEditar) return false;
         if (esPrivilegiado) return true;
         if (campo === "chief_signature") return rolesUsuario.includes("Jefe de mina");
         if (campo === "sst_signature") return esLiderSst;
@@ -333,6 +334,7 @@ export function FormatoGases() {
     }, [id]);
 
     const guardarCabecera = async (datos) => {
+        if (!puedeEditar) return;
         setMedicion((prev) => ({ ...prev, ...datos }));
         try {
             await actualizarCabeceraGases(id, datos);
@@ -519,7 +521,7 @@ export function FormatoGases() {
                                     className="form-input"
                                     value={medicion?.measurement_time?.slice(0, 5) || ''}
                                     onChange={handleHora}
-                                    disabled={!medicion}
+                                    disabled={!medicion || !puedeEditar}
                                 />
                             </td>
                         </tr>
@@ -552,24 +554,26 @@ export function FormatoGases() {
                                     <td data-label="Responsable de la medición">{d.responsible_name}</td>
                                     <td data-label="Observaciones">{d.observation}</td>
                                     <td>
-                                        <div className="btn-container__acciones">
-                                            {diligenciada(d) ? (
-                                                <BotonAccion
-                                                    clase="btn-editar"
-                                                    icono={editarIcono}
-                                                    iconoDark={editarIconoDark}
-                                                    titulo="Editar registro"
-                                                    onClick={() => setDetalleEditar(d)}
-                                                />
-                                            ) : (
-                                                <Boton
-                                                    clase="btn-azul"
-                                                    img={agregarIcon}
-                                                    titulo="Agregar registro"
-                                                    onClick={() => setDetalleEditar(d)}
-                                                />
-                                            )}
-                                        </div>
+                                        {puedeEditar && (
+                                            <div className="btn-container__acciones">
+                                                {diligenciada(d) ? (
+                                                    <BotonAccion
+                                                        clase="btn-editar"
+                                                        icono={editarIcono}
+                                                        iconoDark={editarIconoDark}
+                                                        titulo="Editar registro"
+                                                        onClick={() => setDetalleEditar(d)}
+                                                    />
+                                                ) : (
+                                                    <Boton
+                                                        clase="btn-azul"
+                                                        img={agregarIcon}
+                                                        titulo="Agregar registro"
+                                                        onClick={() => setDetalleEditar(d)}
+                                                    />
+                                                )}
+                                            </div>
+                                        )}
                                     </td>
                                 </tr>
                             ))
@@ -645,7 +649,7 @@ export function FormatoGases() {
                     ]}
                 />
             </div>
-            {detalleEditar && (
+            {puedeEditar && detalleEditar && (
                 <FormularioGases
                     key={`${usuarioId ?? "sin-usuario"}-${detalleEditar.id}`}
                     detalle={detalleEditar}
