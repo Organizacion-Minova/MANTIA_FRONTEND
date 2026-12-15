@@ -1,6 +1,7 @@
 import { formatearFechaCorta } from "../../../components/common/Validations";
 import { urlImagen } from "../../../utils/imagenes";
 import { TIPOS, DIAS, OPCIONES, letraSeccion, numerarPreguntas } from "../../../components/common/Formarchine";
+import senaLogoNaranja from "../../../assets/img/sena-logo-naranja.png";
 
 const NUM_DIAS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -26,7 +27,7 @@ export default function FormatoPapelMaquina({ kind, record }) {
                 <tbody>
                     <tr>
                         <td rowSpan="3" colSpan='2'>
-                            <img className="logoSena" src="/src/assets/img/sena-logo-naranja.png" alt="SENA" />
+                            <img className="logoSena" src={senaLogoNaranja} alt="SENA" />
                         </td>
                         <td rowSpan="3" colSpan="2">
                             {tipo.formato}<br />{machine.name.toUpperCase()}

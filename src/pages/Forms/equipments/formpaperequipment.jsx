@@ -1,5 +1,6 @@
 import { formatearFechaCorta } from "../../../components/common/Validations";
 import api from "../../../api/axios";
+import senaLogoNaranja from "../../../assets/img/sena-logo-naranja.png";
 
 const DIAS = ["LU", "MA", "MI", "JU", "VI", "SA", "DO"];
 
@@ -60,7 +61,7 @@ export default function FormatoPapel({ format, equipment, weekStart, weekEnd, in
                 <tbody>
                     <tr>
                         <td rowSpan="3" colSpan="2">
-                            <img className="logoSena" src="/src/assets/img/sena-logo-naranja.png" alt="SENA" />
+                            <img className="logoSena" src={senaLogoNaranja} alt="SENA" />
                         </td>
                         <th rowSpan="3" colSpan="2">
                             INSPECCIÓN PREOPERACIONAL<br />{equipment.name.toUpperCase()}

@@ -47,6 +47,8 @@ import EquipoConsumibleIcon from "../../assets/icons/equiposConsumibles.svg";
 import EquipoNoConsumibleIcon from "../../assets/icons/equiposNoConsumibles.svg"; 
 import alertasIcon from "../../assets/icons/campana.svg"; 
 import cerrarSesionIcon from "../../assets/icons/cerrar-sesion.svg"
+import mantiaLogo from "../../assets/img/mantia-cm.jpg";
+import senaLogoBlanco from "../../assets/img/logo-sena-blanco.png";
 
 
 function AppLayout({ children }) {
@@ -260,7 +262,7 @@ function AppLayout({ children }) {
                         </div>
                     </div>
                     <div className="logo">
-                        <img src="/src/assets/img/mantia-cm.jpg" alt="MANTIA" />
+                        <img src={mantiaLogo} alt="MANTIA" />
                     </div>
                     <IndicadorConexion />
                 </div>
@@ -552,8 +554,8 @@ function AppLayout({ children }) {
 
             <footer className="footer">
                 <div className="secFooterPrincipal">
-                    <img className="logoSenaFooter" src="/src/assets/img/logo-sena-blanco.png" alt="SENA" />
-                    <img className="logoSmaqFooter" src="/src/assets/img/mantia-cm.jpg" alt="MANTIA" />
+                    <img className="logoSenaFooter" src={senaLogoBlanco} alt="SENA" />
+                    <img className="logoSmaqFooter" src={mantiaLogo} alt="MANTIA" />
                     <div className="descripcion-logos">
                         <br />Mantenimiento e inventario de activos
                         <br /> Copyright © {new Date().getFullYear()}. Todos los derechos reservados. 

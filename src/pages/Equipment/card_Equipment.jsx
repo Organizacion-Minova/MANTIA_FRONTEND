@@ -12,6 +12,7 @@ import inspeccionIcon from "../../assets/icons/inspeccion.svg"
 import izquierdaIcon from"../../assets/icons/flecha-izquierda.svg"
 import izquierdaIcon2 from"../../assets/icons/flecha-izquierda2.svg"
 import { exportarFichaTecnicaEquipoExcelUnitario, exportarFichaTecnicaEquipoPdfUnitario } from "../../api/Equipmentsapi";
+import senaLogoNaranja from "../../assets/img/sena-logo-naranja.png";
 
 function obtenerUrlImagen(imagen) {
     if (!imagen) return imagenPorDefecto;
@@ -66,7 +67,7 @@ export function CardEquipment() {
                         <tbody>
                             <tr>
                                 <td colSpan="2" rowSpan="4">
-                                    <img className="logoSena" src="/src/assets/img/sena-logo-naranja.png" alt="SENA" />
+                                    <img className="logoSena" src={senaLogoNaranja} alt="SENA" />
                                 </td>
                             </tr>
                             <tr>
