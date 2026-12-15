@@ -27,6 +27,7 @@ import inspeccionIcon from"../../assets/icons/inspeccion3.svg";
 import usodiarioIcon from"../../assets/icons/diario3.svg";
 import preoperacionalIcon from"../../assets/icons/preoperacional3.svg";
 import { Paginacion, usePaginacion } from "../../components/common/Paginacion";
+import senaLogoNaranja from "../../assets/img/sena-logo-naranja.png";
 
 function obtenerUrlImagen(imagen) {
     if (!imagen) return imagenPorDefecto;
@@ -418,7 +419,7 @@ export function CardMachine() {
                             <tbody>
                                 <tr>
                                     <td colSpan="2" rowSpan="4">
-                                        <img className="logoSena" src="/src/assets/img/sena-logo-naranja.png" alt="SENA" />
+                                        <img className="logoSena" src={senaLogoNaranja} alt="SENA" />
                                     </td>
                                 </tr>
                                 <tr>

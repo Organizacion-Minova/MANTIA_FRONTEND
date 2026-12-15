@@ -240,7 +240,9 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
             return;
         }
 
-        const patronIdentificador = /^[\p{L}\p{N}]+(?:[ ._/-][\p{L}\p{N}]+)*$/u;
+        // Debe empezar con letra o número; después admite puntos, espacios, guiones, barras y guiones bajos
+        // en cualquier orden (p. ej. "Cat. 320D", "S.A.", "No. 45-B", "3.5").
+        const patronIdentificador = /^[\p{L}\p{N}][\p{L}\p{N} ._/-]*$/u;
         const identificadores = [
             { nombre: "Código", valor: codigo, original: maquinaEditar?.code },
             { nombre: "Modelo", valor: modelo, original: maquinaEditar?.model },
