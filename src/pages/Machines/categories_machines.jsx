@@ -44,8 +44,6 @@ function Formulario({ onCancel, onGuardado, categoriaEditar, usuarioId }) {
     const [descripcion, setDescripcion] = useState(borradorInicial?.descripcion ?? categoriaEditar?.description ?? "");
     const [estado, setEstado] = useState(categoriaEditar?.status || "active");
     const [errores, setErrores] = useState({});
-    const hayDatosIngresados = [nombre, descripcion]
-        .some(valor => String(valor ?? "").trim() !== "");
 
     useEffect(() => {
         if (esEdicion || !usuarioId) return;
@@ -72,9 +70,6 @@ function Formulario({ onCancel, onGuardado, categoriaEditar, usuarioId }) {
 
         const erroresLocales = {};
 
-        if (!soloLetras(descripcion)) {
-            erroresLocales.description = ["El contenido solo puede contener letras y espacios."];
-        }
         Object.assign(erroresLocales, validarCaracteresEspeciales({ name: nombre }));
         Object.assign(erroresLocales, validarGroserias({ name: nombre, description: descripcion }));
 

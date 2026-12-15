@@ -171,7 +171,7 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        const imagenFaltante = !esEdicion && !archivoImagen;
+        const caracteristicasNormalizadas = caracteristicas.trim();
         if (!validarCamposRequeridos({
             "Código": codigo,
             "Nombre": nombre,
@@ -183,11 +183,8 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
             "Ubicación": locationid,
             "Categoría": categoriaid,
             ...(esEdicion ? { "Estado": estado } : {}),
-            ...(imagenFaltante ? { "Imagen": "" } : {}),
-        })) {
-            if (imagenFaltante) setErrorImagen("Debe seleccionar una imagen.");
-            return;
-        }
+        })) return;
+
 
         if (esEdicion) {
             const sinCambios =
@@ -205,7 +202,7 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
                 voltaje === (maquinaEditar.voltage || "") &&
                 locationid === valorSelect(maquinaEditar.ubicacion?.id ?? maquinaEditar.location?.id ?? maquinaEditar.location_id) &&
                 categoriaid === valorSelect(maquinaEditar.category_maquina?.id ?? maquinaEditar.category_id) &&
-                caracteristicas === (maquinaEditar.characteristics || "") &&
+                caracteristicasNormalizadas === String(maquinaEditar.characteristics ?? "").trim() &&
                 !archivoImagen;
             if (sinCambios) {
                 onCancel();
@@ -222,7 +219,6 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
             brand: marca,
             plate: placa,
             fuel: combustible,
-            characteristics: caracteristicas,
         };
         const camposTextoValidados = esEdicion
             ? Object.fromEntries(
@@ -266,7 +262,6 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
             { nombre: "Responsable", valor: responsable, minimo: 3 },
             { nombre: "Marca", valor: marca, minimo: 2 },
             { nombre: "Placa", valor: placa, minimo: 3 },
-            { nombre: "Características", valor: caracteristicas, minimo: 10 },
         ];
         const camposInvalidos = camposConLongitudMinima.filter(({ nombre, valor, minimo }) => {
             const longitud = Array.from(String(valor).trim()).length;
@@ -278,7 +273,6 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
                 Responsable: maquinaEditar?.responsible,
                 Marca: maquinaEditar?.brand,
                 Placa: maquinaEditar?.plate,
-                Características: maquinaEditar?.characteristics,
             }[nombre] || "";
             return (longitud > 0 && longitud < minimo) &&
                 (!esEdicion || valor !== original);
@@ -292,10 +286,6 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
         }
         if (Array.from(placa.trim()).length > 80) {
             advertencia("La placa no puede superar los 80 caracteres.", "Revisa los datos");
-            return;
-        }
-        if (!esEdicion && !archivoImagen) {
-            setErrorImagen("Debe seleccionar una imagen.");
             return;
         }
         const datos = new FormData();
@@ -313,7 +303,9 @@ function Formulario({onCancel, onGuardado, maquinaEditar, usuarioId}){
             datos.append("voltage", voltaje);
             datos.append("location_id", locationid);
             datos.append("machine_category_id", categoriaid);
-            datos.append("characteristics", caracteristicas);
+            if (caracteristicasNormalizadas || esEdicion) {
+                datos.append("characteristics", caracteristicasNormalizadas);
+            }
             if (archivoImagen) datos.append("image", archivoImagen);
         try {
             if (esEdicion){
